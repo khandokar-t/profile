@@ -1,6 +1,6 @@
 /*
-  All site content lives here. Every page reads from this one file,
-  so the intersection, the tour and the CV never disagree.
+  Content for the home page cards, the plain CV and the profile links.
+  The tour's own text lives in tour.html, one <section class="scene"> per stop.
 
   To add your profile links later, paste the full URL between the quotes,
   e.g.  github: "https://github.com/your-name",
@@ -48,10 +48,10 @@ window.SITE = {
      phases, so opposing approaches move together, as at a real intersection.
      Academic Ave runs east–west, Career St north–south. */
   stages: {
-    1: { key: "education", label: "Education",         phases: [1, 5], street: "Academic Ave", move: "left",    moveText: "protected left turns" },
-    2: { key: "research",  label: "Research Projects", phases: [2, 6], street: "Academic Ave", move: "through", moveText: "through and right turns" },
-    3: { key: "work",      label: "Work Experience",   phases: [3, 7], street: "Career St",    move: "left",    moveText: "protected left turns" },
-    4: { key: "skills",    label: "Skills",            phases: [4, 8], street: "Career St",    move: "through", moveText: "through and right turns" }
+    1: { key: "education", label: "Education",         short: "Education", phases: [1, 5], street: "Academic Ave", axis: "E–W", move: "left",    moveText: "protected left turns" },
+    2: { key: "research",  label: "Research Projects", short: "Research",  phases: [2, 6], street: "Academic Ave", axis: "E–W", move: "through", moveText: "through and right turns" },
+    3: { key: "work",      label: "Work Experience",   short: "Work",      phases: [3, 7], street: "Career St",    axis: "N–S", move: "left",    moveText: "protected left turns" },
+    4: { key: "skills",    label: "Skills",            short: "Skills",    phases: [4, 8], street: "Career St",    axis: "N–S", move: "through", moveText: "through and right turns" }
   },
 
   /* The full record, used by the plain CV page. */
@@ -84,6 +84,15 @@ window.SITE = {
         ]
       },
       {
+        title: "Current project: intersection safety audits, Downtown Kalamazoo Vitality Study",
+        where: "Intelligent Transportation System Lab, Western Michigan University · for the City of Kalamazoo",
+        when: "2026 – Present",
+        bullets: [
+          "Video-based safety audits of downtown intersections: automated detection and tracking of pedestrians, cyclists and vehicles, with counts, speeds, crossing behavior and surrogate safety measures such as post-encroachment time and time to collision.",
+          "Prepared an audit report for City review, with a proposed multi-camera layout and candidate intersections for the next study phase."
+        ]
+      },
+      {
         title: "Undergraduate Research",
         where: "BUET",
         when: "2022 – 2023",
@@ -100,14 +109,38 @@ window.SITE = {
         date: "2024, March",
         title: "A Study on Waterbus Services Using Passenger Preferences Data and the Way Forward",
         venue: "7th International Conference on Civil Engineering for Sustainable Development (ICCESD 2024)",
-        href: "https://www.researchgate.net/publication/379118004"
+        href: "https://www.researchgate.net/publication/379118004",
+        linkLabel: "ResearchGate"
       },
       {
         authors: "Huq, A. S., Rahman, K. T., & Shristi, N. T.",
         date: "2022, December",
         title: "Time Series Forecasting the Unauthorized Vehicle-Related Crashes in Bangladesh",
         venue: "6th International Conference on Advances in Civil Engineering (ICACE 2022), CUET, Chattogram",
-        href: "https://www.researchgate.net/publication/368713906"
+        href: "https://www.researchgate.net/publication/368713906",
+        linkLabel: "ResearchGate"
+      }
+    ],
+
+    reports: [
+      {
+        authors: "Oh, J.-S., Kwigizile, V., Liu, H., Al-Nabulsi, D., Novat, N., & Rahman, K.",
+        date: "2026, August",
+        title: "Evaluation of MDOT's Methodology for Estimating Work Zone User Delay Times & Costs",
+        venue: "Final Report SPR-1774, Michigan Department of Transportation",
+        href: "https://www.michigan.gov/mdot/programs/research/research-projects/recently-completed-projects/spr-1774",
+        linkLabel: "MDOT project page"
+      }
+    ],
+
+    posters: [
+      {
+        authors: "Rahman, K. T.",
+        date: "2026",
+        title: "Safety and Operational Evaluation of a Signal-Controlled Turbo Roundabout Retrofit for a High-Crash Two-Lane Roundabout",
+        venue: "Poster, ITE Michigan Fall Technical Session 2026",
+        href: "assets/poster-turbo-roundabout.pdf",
+        linkLabel: "Poster (PDF)"
       }
     ],
 
@@ -192,15 +225,15 @@ window.SITE = {
 };
 
 /* Short versions for the intersection card, which must fit one fixed-size box
-   without scrolling. The tour tells the full story; the plain CV lists everything. */
+   without scrolling. `icon` names an icon in common.js; `href` opens that stop of the tour. */
 window.SITE.cards = {
   welcome: {
     title: "Khandokar Tanvir Rahman",
-    lead: "Transportation engineering graduate student working on traffic operations, safety and the data behind them.",
+    lead: "Transportation engineer and graduate assistant at Western Michigan University. I work on traffic operations, safety and the data behind them.",
     items: [
-      { title: "Four sections, four signal stages", text: "Pick Education, Research Projects, Work Experience or Skills below. Opposing approaches get the green together, like a real signal." },
-      { title: "M.S. Civil Engineering (Transportation)", meta: "Western Michigan University · 2025 – Present · GPA 3.88" },
-      { title: "Winner, ITE Great Lakes District design competition", meta: "Turbo roundabout redesign · 2026" }
+      { icon: "signal", title: "Four sections, four signal stages", text: "Pick Education, Research Projects, Work Experience or Skills below. Opposing approaches get the green together, like a real signal." },
+      { icon: "cone", title: "Work-zone research for Michigan DOT", meta: "Co-author, final report SPR-1774 · 2026", href: "tour.html#s9" },
+      { icon: "trophy", title: "Winner, ITE Great Lakes District design competition", meta: "Signal-controlled turbo roundabout · 2026", href: "tour.html#s11" }
     ],
     cta: { label: "Take the guided tour", href: "tour.html" }
   },
@@ -208,54 +241,49 @@ window.SITE.cards = {
     title: "Education",
     lead: "Civil engineering with a transportation major, in Dhaka and in Michigan.",
     items: [
-      { title: "M.S. in Civil Engineering (Transportation)", meta: "Western Michigan University, Kalamazoo · Aug 2025 – Present · GPA 3.88 / 4.00",
-        text: "Coursework: Transportation Planning, Travel Demand Analysis, Traffic Safety Engineering, Civil Systems Analysis, Construction Project Delivery Systems." },
-      { title: "B.Sc. in Civil Engineering (Transportation)", meta: "BUET, Dhaka, Bangladesh · May 2023 · GPA 3.49 / 4.00",
-        text: "Thesis: a study of Dhaka's waterbus service, its passengers and how to bring it back." },
-      { title: "Board Scholarship", meta: "Higher Secondary Certificate · 2017" }
+      { icon: "cap", title: "M.S. in Civil Engineering (Transportation)", meta: "Western Michigan University, Kalamazoo · Aug 2025 – Present · GPA 3.88 / 4.00",
+        text: "Coursework: Transportation Planning, Travel Demand Analysis, Traffic Safety Engineering, Civil Systems Analysis, Construction Project Delivery Systems.", href: "tour.html#s8" },
+      { icon: "cap", title: "B.Sc. in Civil Engineering (Transportation)", meta: "BUET, Dhaka, Bangladesh · May 2023 · GPA 3.49 / 4.00",
+        text: "Thesis: a study of Dhaka's waterbus service, its passengers and how to bring it back.", href: "tour.html#s2" },
+      { icon: "medal", title: "Board Scholarship", meta: "Higher Secondary Certificate · 2017", href: "tour.html#s1" }
     ],
     cta: { label: "Take the guided tour", href: "tour.html" }
   },
   research: {
     title: "Research Projects",
     items: [
-      { title: "Work-zone user delay and cost", meta: "Graduate Research Assistant, ITS Lab, WMU · 2025 – Present · Sponsor: MDOT",
-        text: "Comparing RITIS, Bluetooth, API, MVDS and video data to evaluate how MDOT estimates the delay and cost of work zones." },
-      { title: "Waterbus services and passenger preferences", meta: "Undergraduate thesis · ICCESD 2024 paper",
-        text: "Why Dhaka's 2010 waterbus failed, from a 310-person survey and operator data, and a plan for a 110 km loop.",
-        links: [{ label: "Paper", href: "https://www.researchgate.net/publication/379118004" }] },
-      { title: "Forecasting unauthorized-vehicle crashes", meta: "ICACE 2022 paper",
-        text: "ARIMA(6,1,7) on police crash records from 2009–2015, forecast to 2020.",
-        links: [{ label: "Paper", href: "https://www.researchgate.net/publication/368713906" }] },
-      { title: "Turbo roundabout redesign", meta: "Winner, ITE Great Lakes District design competition · 2026",
-        text: "Spiral lanes for a high-crash two-lane roundabout. 20-year B/C = 1.12." },
-      { title: "Buriganga River channel restoration", meta: "BUET capstone · 2023",
-        text: "Integrated roadway and waterway plan for Kamrangirchar, Dhaka." }
+      { icon: "cone", title: "Work-zone delay and road user cost", meta: "ITS Lab, WMU · for Michigan DOT · 2025 – 2026",
+        text: "Field data from Michigan work zones and the road user cost method for MiPACE, MDOT's new analysis tool. Co-author of the final report.", href: "tour.html#s9" },
+      { icon: "crosswalk", title: "Downtown Kalamazoo intersection safety", meta: "ITS Lab, WMU · for the City of Kalamazoo · 2026 – Present",
+        text: "Video analysis of how people and vehicles cross, to find risks before crashes happen.", href: "tour.html#s12" },
+      { icon: "roundabout", title: "Signal-controlled turbo roundabout", meta: "Winner, ITE Great Lakes District design competition · 2026", href: "tour.html#s11" },
+      { icon: "boat", title: "Dhaka's waterbus and its passengers", meta: "Undergraduate thesis · ICCESD 2024 paper", href: "tour.html#s5" },
+      { icon: "chart", title: "Forecasting unauthorized-vehicle crashes", meta: "ICACE 2022 paper", href: "tour.html#s3" },
+      { icon: "bridge", title: "Buriganga River channel restoration", meta: "BUET capstone · 2023", href: "tour.html#s4" }
     ]
   },
   work: {
     title: "Work Experience",
     items: [
-      { title: "Graduate Research Assistant", meta: "ITS Lab, Western Michigan University · Aug 2025 – Present",
-        text: "MDOT work-zone delay and cost: multi-source traffic data analysis." },
-      { title: "Graduate Teaching Assistant", meta: "Western Michigan University · Aug 2025 – Present",
-        text: "CCE 4300 Traffic Design · CCE 3300 Transportation Engineering." },
-      { title: "Adjunct Lecturer", meta: "Presidency University, Dhaka · Spring and Summer 2025",
-        text: "Five courses: three labs (transportation, programming, environmental) and two lecture courses (Environmental Engineering II; Hydrology and Irrigation Engineering)." },
-      { title: "Assistant Engineer", meta: "Indetechs Software Limited, Dhaka · Apr 2024 – Aug 2025",
-        text: "CLIMAS project: Python, NLP and ontologies for a climate-assembly decision-support tool." },
-      { title: "Leadership", meta: "Vice Secretary, ITE Student Chapter, WMU · 2025 – Present",
-        text: "Earlier: Deputy Secretary, Internal Affairs, ASCE Student Chapter, BUET (2022 – 2023)." }
+      { icon: "sensor", title: "Graduate Research Assistant", meta: "ITS Lab, Western Michigan University · Aug 2025 – Present",
+        text: "Work-zone research for Michigan DOT, then intersection safety audits in downtown Kalamazoo.", href: "tour.html#s9" },
+      { icon: "board", title: "Graduate Teaching Assistant", meta: "Western Michigan University · Aug 2025 – Present",
+        text: "CCE 4300 Traffic Design · CCE 3300 Transportation Engineering.", href: "tour.html#s8" },
+      { icon: "podium", title: "Adjunct Lecturer", meta: "Presidency University, Dhaka · Spring and Summer 2025",
+        text: "Five courses: three labs and two lecture courses.", href: "tour.html#s7" },
+      { icon: "code", title: "Assistant Engineer", meta: "Indetechs Software Limited, Dhaka · Apr 2024 – Aug 2025",
+        text: "Python, NLP and ontologies for a climate-assembly decision-support tool.", href: "tour.html#s6" },
+      { icon: "people", title: "Vice Secretary, ITE Student Chapter", meta: "Western Michigan University · Sep 2025 – Present", href: "tour.html#s10" }
     ]
   },
   skills: {
     title: "Skills",
     items: [
-      { title: "Modeling and simulation", tags: ["PTV Vissim", "PTV Visum", "PTV Vistro", "HCS", "HSS"] },
-      { title: "Programming and data analysis", tags: ["Python", "C++", "MATLAB", "StataSE", "Microsoft Excel"] },
-      { title: "Transportation data", tags: ["RITIS", "Bluetooth", "API feeds", "MVDS", "Video"] },
-      { title: "GIS and engineering software", tags: ["ArcGIS Pro", "AutoCAD", "ETABS", "SAP", "Protégé"] },
-      { title: "Research interests", tags: ["ITS", "Transportation safety", "Connected and automated vehicles", "Traffic operations", "Work zones", "Planning", "Simulation"] }
+      { icon: "car", title: "Modeling and simulation", tags: ["PTV Vissim", "PTV Visum", "PTV Vistro", "HCS", "HSS"] },
+      { icon: "code", title: "Programming and data analysis", tags: ["Python", "C++", "MATLAB", "StataSE", "Microsoft Excel"] },
+      { icon: "data", title: "Transportation data", tags: ["RITIS", "Bluetooth", "API feeds", "MVDS", "Video"] },
+      { icon: "map", title: "GIS and engineering software", tags: ["ArcGIS Pro", "AutoCAD", "ETABS", "SAP", "Protégé"] },
+      { icon: "compass", title: "Research interests", tags: ["ITS", "Transportation safety", "Connected and automated vehicles", "Traffic operations", "Work zones", "Planning", "Simulation"] }
     ]
   }
 };

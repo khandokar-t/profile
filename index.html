@@ -29,8 +29,9 @@
 </header>
 
 <main>
-  <section class="stage" id="stage" aria-label="Interactive 3D intersection. Each road is a section of the CV.">
-    <div class="scene" id="scene"></div>
+  <section class="stage" id="stage" aria-label="Interactive 3D intersection. Each signal stage opens a section of the CV.">
+    <div class="scene3d" id="scene"></div>
+    <i class="tilt t" aria-hidden="true"></i><i class="tilt b" aria-hidden="true"></i>
     <div class="labels" id="labels"></div>
     <div class="scene-fallback" id="scene-fallback" hidden>
       <p><b>The 3D intersection could not start</b> (it needs WebGL and an internet connection). Use the phase menu and the card.</p>
@@ -41,21 +42,45 @@
       <span class="gate-t">Click the intersection</span>
     </button>
 
-    <div class="ctrl" id="ctrl">
+    <div class="ctrl glass" id="ctrl">
       <button type="button" class="btn sign run pulse" id="auto" aria-pressed="false">▶ Run pre-timed tour</button>
-      <p class="sig-status" id="sig-status" aria-live="polite"><b>All red.</b> Pick a section.</p>
+      <div class="dms" id="dms" role="status" aria-live="polite">
+        <p id="dms-1" class="red">All red</p>
+        <p id="dms-2">Pick a section</p>
+        <p id="dms-3" class="dim">Signal in actuated mode</p>
+      </div>
     </div>
 
     <div class="dock">
-      <div class="dock-inner">
+      <div class="dock-inner glass">
         <nav class="rb" id="rb" aria-label="Sections, arranged as a ring-barrier diagram: each section is two concurrent phases">
-          <span class="ring r1">RING 1</span>
-          <span class="ring r2">RING 2</span>
-          <button type="button" data-st="1" class="left"><span class="ph"><b>Φ1</b><b>Φ5</b></span><span class="nm">Education<small>E–W left</small></span></button>
-          <button type="button" data-st="2"><span class="ph"><b>Φ2</b><b>Φ6</b></span><span class="nm">Research Projects<small>E–W through</small></span></button>
-          <span class="bar" aria-hidden="true"></span>
-          <button type="button" data-st="3" class="left"><span class="ph"><b>Φ3</b><b>Φ7</b></span><span class="nm">Work Experience<small>N–S left</small></span></button>
-          <button type="button" data-st="4"><span class="ph"><b>Φ4</b><b>Φ8</b></span><span class="nm">Skills<small>N–S through</small></span></button>
+          <span class="rb-ring r1" aria-hidden="true">RING 1</span>
+          <span class="rb-ring r2" aria-hidden="true">RING 2</span>
+          <button type="button" class="rb-col left" data-st="1" aria-pressed="false">
+            <span class="rb-name"><span class="long">Education</span><span class="short">Education</span></span>
+            <span class="rb-ph"><b>Φ1</b><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 8h-9a3 3 0 0 0-3 3v8M4 15l4 4 4-4"/></svg></span>
+            <span class="rb-ph"><b>Φ5</b><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 16h9a3 3 0 0 0 3-3V5M12 9l4-4 4 4"/></svg></span>
+            <i class="rb-time"><b></b></i>
+          </button>
+          <button type="button" class="rb-col" data-st="2" aria-pressed="false">
+            <span class="rb-name"><span class="long">Research Projects</span><span class="short">Research</span></span>
+            <span class="rb-ph"><b>Φ2</b><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15M14 7l5 5-5 5"/></svg></span>
+            <span class="rb-ph"><b>Φ6</b><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12H5M10 7l-5 5 5 5"/></svg></span>
+            <i class="rb-time"><b></b></i>
+          </button>
+          <span class="rb-barrier" aria-hidden="true"></span>
+          <button type="button" class="rb-col left" data-st="3" aria-pressed="false">
+            <span class="rb-name"><span class="long">Work Experience</span><span class="short">Work</span></span>
+            <span class="rb-ph"><b>Φ3</b><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 20v-9a3 3 0 0 0-3-3H5M9 4 5 8l4 4"/></svg></span>
+            <span class="rb-ph"><b>Φ7</b><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 4v9a3 3 0 0 0 3 3h8M15 12l4 4-4 4"/></svg></span>
+            <i class="rb-time"><b></b></i>
+          </button>
+          <button type="button" class="rb-col" data-st="4" aria-pressed="false">
+            <span class="rb-name"><span class="long">Skills</span><span class="short">Skills</span></span>
+            <span class="rb-ph"><b>Φ4</b><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v15M7 14l5 5 5-5"/></svg></span>
+            <span class="rb-ph"><b>Φ8</b><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20V5M7 10l5-5 5 5"/></svg></span>
+            <i class="rb-time"><b></b></i>
+          </button>
         </nav>
       </div>
     </div>
@@ -68,7 +93,14 @@
 </main>
 
 <div class="intro" id="intro" aria-hidden="true">
-  <p class="hi">Hi, I am Khandokar Tanvir Rahman</p>
+  <div class="hi">
+    <div class="hi-panel">
+      <p class="hi-1">Hi, I am</p>
+      <p class="hi-2">Khandokar Tanvir Rahman</p>
+      <p class="hi-3"><span>Transportation Engineer</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 8v10H8"/></svg></p>
+    </div>
+    <div class="hi-posts"><i></i><i></i></div>
+  </div>
 </div>
 
 <script src="js/content.js"></script>

@@ -1,10 +1,11 @@
 /* The 3D home scene: renderer, camera, labels, clicks and the build-up intro
-   (square → four legs → grass → huts and trees → signals → people → cars → menus).
+   (square → four legs → grass → houses and trees → signals → people → vehicles → menus).
    Uses three.js r128 (global THREE), World, Traffic, Signal (home.js) and Intro (intro.js). */
 (function () {
   "use strict";
   var stage = document.getElementById("stage"), host = document.getElementById("scene"), labelsBox = document.getElementById("labels");
   var bodyEl = document.body;
+  var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   function uiOn() { bodyEl.classList.add("ui-on"); }
   function fail() {
     document.getElementById("scene-fallback").hidden = false;
@@ -29,8 +30,8 @@
   scene.fog = new THREE.Fog(PAGE.clone(), 130, 240);
   var camera = new THREE.PerspectiveCamera(30, 1, 1, 700);
 
-  scene.add(new THREE.HemisphereLight(0xffffff, 0x9DBF8B, 0.56));
-  var sun = new THREE.DirectionalLight(0xfffaf0, 0.62);
+  scene.add(new THREE.HemisphereLight(0xffffff, 0xA5C492, 0.56));
+  var sun = new THREE.DirectionalLight(0xFFF4DE, 0.66);
   sun.position.set(-38, 72, 34); sun.castShadow = true;
   var sm = desktopGPU ? 4096 : 2048;
   sun.shadow.mapSize.set(sm, sm);
@@ -72,20 +73,26 @@
     an.v = new THREE.Vector3(an.x, an.y, an.z);
   });
   var limits = { top: 30, right: 0, bottom: 0 }, ctrlBox = document.getElementById("ctrl");
-  function placeLabels() {
-    var w = stage.clientWidth, h = stage.clientHeight, p = new THREE.Vector3();
+  var box = { w: 1, h: 1, cRight: 0, cBottom: 0, ctrl: false };
+  function measureLabels() {                             // sizes are read here, so the per-frame placement only writes
     var sr = stage.getBoundingClientRect(), cr = ctrlBox.getBoundingClientRect();
-    var cRight = cr.right - sr.left + 6, cBottom = cr.bottom - sr.top + 4;
+    box.w = stage.clientWidth; box.h = stage.clientHeight;
+    box.ctrl = cr.width > 0; box.cRight = cr.right - sr.left + 6; box.cBottom = cr.bottom - sr.top + 4;
+    world.anchors.forEach(function (an) { an.hw = (an.el.offsetWidth || 120) / 2 + 6; an.lh = an.el.offsetHeight || 26; });
+  }
+  var P3 = new THREE.Vector3();
+  function placeLabels() {
+    var w = box.w, h = box.h;
     world.anchors.forEach(function (an) {
-      p.copy(an.v).project(camera);
-      var x = (p.x + 1) / 2 * w, y = (1 - p.y) / 2 * h;
-      var hw = (an.el.offsetWidth || 120) / 2 + 6, lh = an.el.offsetHeight || 26;
-      x = Math.max(hw, Math.min(w - limits.right - hw, x));     // keep every label clear of the card
+      P3.copy(an.v).project(camera);
+      var x = (P3.x + 1) / 2 * w, y = (1 - P3.y) / 2 * h;
+      x = Math.max(an.hw, Math.min(w - limits.right - an.hw, x));     // keep every label clear of the card
       if (an.kind === "street") y = Math.max(limits.top, Math.min(h - limits.bottom, y));
-      if (cr.width && x - hw < cRight && y - lh < cBottom) y = cBottom + lh;   // and out from under the control box
+      if (box.ctrl && x - an.hw < box.cRight && y - an.lh < box.cBottom) y = box.cBottom + an.lh;   // and out from under the control box
       an.el.style.setProperty("--x", x.toFixed(1) + "px");
       an.el.style.setProperty("--y", y.toFixed(1) + "px");
-      an.el.hidden = p.z > 1 || x < -40 || x > w + 40 || y < 10 || y > h + 30;
+      var hide = P3.z > 1 || x < -40 || x > w + 40 || y < 10 || y > h + 30;
+      if (hide !== an.hid) { an.hid = hide; an.el.hidden = hide; }
     });
   }
 
@@ -100,7 +107,7 @@
       if (an.kind !== "street") return;
       an.el.classList.toggle("on", s.status === "green" && (an.street === "ew") === ew);
     });
-    if (F && camK >= 1) placeLabels();                     // the control box can change height with the status text
+    if (F && camK >= 1) { measureLabels(); placeLabels(); }
   });
 
   /* ---------- resolution: sharp on high-DPI screens and when zoomed ---------- */
@@ -138,12 +145,13 @@
       sq: { elev: ELEV_SQ, R: (h / 2) / (ppu * tanH), ox: wide ? 0.09 * w : 0, oy: wide ? 0 : 0.1 * h }
     };
   }
+  var view = { yaw: 0, pitch: 0, tx: 0, ty: 0 };       // a little parallax: the view leans with the pointer and drifts slowly
   function applyCamera() {
     if (!F) return;
     var a = F.sq, b = F.full, k = camK;
-    var elev = a.elev + (b.elev - a.elev) * k;
+    var elev = a.elev + (b.elev - a.elev) * k + view.pitch * k, yaw = view.yaw * k;
     var R = Math.exp(Math.log(a.R) + (Math.log(b.R) - Math.log(a.R)) * k);
-    camera.position.set(0, R * Math.sin(elev), R * Math.cos(elev));
+    camera.position.set(R * Math.cos(elev) * Math.sin(yaw), R * Math.sin(elev), R * Math.cos(elev) * Math.cos(yaw));
     camera.lookAt(0, 0, 0);
     camera.setViewOffset(F.w, F.h, a.ox + (b.ox - a.ox) * k, a.oy + (b.oy - a.oy) * k, F.w, F.h);
     camera.updateProjectionMatrix();
@@ -156,6 +164,7 @@
     renderer.setSize(F.w, F.h, false);
     camera.aspect = F.w / F.h;
     limits = { top: F.topPad + (F.desktop ? 30 : 26), right: F.cardW, bottom: F.botPad + 6 };
+    measureLabels();
     applyCamera();
     if (Ctl.state === "gate") positionGate();
   }
@@ -196,7 +205,7 @@
       } },
     { name: "people", dur: 1.3, apply: function (p) { peds.reveal(p); } },
     { name: "cars", dur: 1.8, apply: function (p) { if (p > 0) sim.enable(false); else sim.disable(); } },
-    { name: "ui", dur: 0.6, apply: function (p) { if (p > 0) uiOn(); else bodyEl.classList.remove("ui-on"); if (p >= 1) placeLabels(); } }
+    { name: "ui", dur: 0.6, apply: function (p) { if (p > 0) uiOn(); else bodyEl.classList.remove("ui-on"); if (p >= 1) { measureLabels(); placeLabels(); } } }
   ];
   var LAST = steps.length - 1;
   var Ctl = { state: "name", cur: 0, prog: 0, dir: 0, auto: false, done: false };
@@ -307,11 +316,25 @@
   });
 
   /* ---------- loop ---------- */
-  var clock = new THREE.Clock();
+  window.addEventListener("pointermove", function (ev) {
+    if (ev.pointerType && ev.pointerType !== "mouse") return;
+    view.tx = ev.clientX / window.innerWidth * 2 - 1; view.ty = ev.clientY / window.innerHeight * 2 - 1;
+  }, { passive: true });
+  var clock = new THREE.Clock(), time = 0;
   function frame() {
     var dt = Math.min(clock.getDelta(), 0.05);
+    time += dt;
     tickIntro(dt);
     sim.step(dt / 2); sim.step(dt / 2); peds.step(dt);
+    if (!reduce) {
+      World.animate(world.anim, time, dt);
+      if (Ctl.done) {                                    // ease the view toward the pointer, plus a slow drift
+        var k = 1 - Math.exp(-dt * 2.2);
+        view.yaw += (-view.tx * 0.05 + 0.014 * Math.sin(time * 0.21) - view.yaw) * k;
+        view.pitch += (view.ty * 0.02 + 0.005 * Math.sin(time * 0.17 + 1) - view.pitch) * k;
+        applyCamera();
+      }
+    }
     renderer.render(scene, camera);
     requestAnimationFrame(frame);
   }

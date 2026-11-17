@@ -36,11 +36,11 @@ window.World = (function () {
     { x: 16.8, z: -14.2, rot: -2.8, pose: "stand" },
     { x: 29.6, z: -10.3, rot: 2.6, pose: "stand" },               // by the pond
     { x: 12.6, z: 12.5, rot: -2.4, pose: "stand" },              // at the push button corner
-    { x: -21.2, z: -14.6, rot: 0.2, pose: "wave" }               // outside a hut
+    { x: -21.2, z: -14.6, rot: 0.2, pose: "wave" }               // outside a house
   ];
 
   var COL = {
-    page: 0xEEF2EC, grass: 0xBFDCA6, grass2: 0xB0D396, road: 0xCFCCC4, walk: 0xE9E5DC, yellow: 0xEFC24A, white: 0xFFFFFF,
+    page: 0xEEF1EA, grass: 0xC1DEA6, grass2: 0xB1D495, road: 0xCBC8C0, walk: 0xECE8DF, yellow: 0xF0C040, white: 0xFFFFFF,
     trunk: 0x8C6A4C, leaf: [0x5FA35C, 0x4F9150, 0x77B66B, 0x6AAE5F], pine: [0x3F7F4E, 0x4A8C57],
     pole: 0x4A524E, housing: 0x232A27, lampOff: 0x3B403D
   };
@@ -95,6 +95,7 @@ window.World = (function () {
   function build(scene) {
     var picks = [], anchors = [], occupied = [], decor = [];
     var G = { ground: new T.Group(), box: new T.Group(), legs: {}, signals: [], decor: new T.Group() };
+    var anim = { sway: [], shimmer: [], clouds: null, dish: null, bus: null };   // things that move a little
     scene.add(G.ground); scene.add(G.box); scene.add(G.decor);
 
     function free(x, z, r) {
@@ -116,7 +117,7 @@ window.World = (function () {
     }
     SPOTS.forEach(function (p) { claim(p.x, p.z, 0.7); });
 
-    /* ground: a big disc of grass that can grow outward, plus darker patches */
+    /* ground: a big disc of grass that can grow outward, darker patches, and slow cloud shadows */
     var ground = new T.Mesh(new T.CircleGeometry(240, 72), mat(COL.grass));
     ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; G.ground.add(ground);
     var patchGeo = new T.CircleGeometry(1, 18);
@@ -126,12 +127,27 @@ window.World = (function () {
       var p = new T.Mesh(patchGeo, mat(COL.grass2)); p.rotation.x = -Math.PI / 2; p.position.set(px, 0.006, pz);
       var s = 1.5 + Math.random() * 3.5; p.scale.set(s, s * (0.6 + Math.random() * 0.5), 1); p.receiveShadow = true; G.ground.add(p);
     }
+    var cloudTex = canvasTex(512, 512, function (c, w) {
+      c.clearRect(0, 0, w, w);
+      [[120, 130, 120], [380, 90, 90], [300, 330, 140], [70, 400, 80], [470, 430, 90]].forEach(function (b) {
+        [[0, 0], [w, 0], [-w, 0], [0, w], [0, -w]].forEach(function (o) {            // drawn again across the edges, so the texture tiles
+          var g = c.createRadialGradient(b[0] + o[0], b[1] + o[1], 0, b[0] + o[0], b[1] + o[1], b[2]);
+          g.addColorStop(0, "rgba(255,255,255,.9)"); g.addColorStop(0.55, "rgba(255,255,255,.5)"); g.addColorStop(1, "rgba(255,255,255,0)");
+          c.fillStyle = g; c.fillRect(0, 0, w, w);
+        });
+      });
+    });
+    cloudTex.wrapS = cloudTex.wrapT = T.RepeatWrapping; cloudTex.repeat.set(1.6, 1.6);
+    var clouds = new T.Mesh(new T.PlaneGeometry(260, 260),
+      new T.MeshBasicMaterial({ map: cloudTex, color: 0x1F3D2C, transparent: true, opacity: 0.085, depthTest: false, depthWrite: false }));
+    clouds.rotation.x = -Math.PI / 2; clouds.position.y = 0.05; clouds.renderOrder = 5;
+    G.ground.add(clouds); anim.clouds = cloudTex;
 
     var roadMat = mat(COL.road), walkMat = mat(COL.walk);
     var lineMat = new T.MeshBasicMaterial({ color: COL.white });
     var yelMat = new T.MeshBasicMaterial({ color: COL.yellow });
 
-    /* the square: box, crosswalk zones, corner sidewalks and zebra stripes */
+    /* the square: box, crosswalk zones, corner sidewalks, zebra stripes and the yellow tactile pads at each ramp */
     G.box.add(flat(EDGE * 2, EDGE * 2, roadMat, 0, 0.02, 0));
     [-1, 1].forEach(function (sx) { [-1, 1].forEach(function (sz) {
       var c = box(WALK, 0.16, WALK, walkMat, sx * SW, 0.08, sz * SW); c.castShadow = false; G.box.add(c);
@@ -143,13 +159,22 @@ window.World = (function () {
       Q.setFromAxisAngle(up, yaw).multiply(flatQ);
       V.set(x, y || 0.04, z); M4.compose(V, Q, SC); return M4.clone();
     }
+    var padTex = canvasTex(64, 32, function (c, w, h) {
+      c.fillStyle = "#F2C230"; c.fillRect(0, 0, w, h); c.fillStyle = "#D9A514";
+      for (var yy = 4; yy < h; yy += 8) for (var xx = 4; xx < w; xx += 8) { c.beginPath(); c.arc(xx, yy, 1.8, 0, Math.PI * 2); c.fill(); }
+    });
+    var padGeo = new T.PlaneGeometry(1.7, 0.56), padMat = new T.MeshStandardMaterial({ map: padTex, roughness: 0.8 }), pads = [];
     Object.keys(APP).forEach(function (a) {
       var A = APP[a], yaw = yawTo(A.d[0], A.d[1]);
       for (var t2 = -6.75; t2 <= 6.76; t2 += 1.227) { var c = L2W(a, -SW, t2); stripes.push(flatMatrix(c.x, c.z, yaw)); }
+      [-1, 1].forEach(function (k) { var q = L2W(a, -SW, k * (HALF + 0.34)); pads.push(flatMatrix(q.x, q.z, yaw + Math.PI / 2, 0.168)); });
     });
     var stripeMesh = new T.InstancedMesh(stripeGeo, lineMat, stripes.length);
     stripes.forEach(function (m, k) { stripeMesh.setMatrixAt(k, m); });
     G.box.add(stripeMesh);
+    var padMesh = new T.InstancedMesh(padGeo, padMat, pads.length);
+    pads.forEach(function (m, k) { padMesh.setMatrixAt(k, m); });
+    G.box.add(padMesh);
 
     /* four legs, each built in its own frame: x = the inbound driver's right, z = distance out from the square.
        Inbound lanes: left turn x = 0, through x = 3, right turn x = 6. Outbound lanes: x = -3 and -6. */
@@ -178,6 +203,8 @@ window.World = (function () {
       for (u = 2.1; u < LEN; u += 4.8) dashes.push(flatMatrix(-4.5, u, 0));
       var dm = new T.InstancedMesh(dashGeo, lineMat, dashes.length);
       dashes.forEach(function (m, k) { dm.setMatrixAt(k, m); }); g.add(dm);
+      // white edge lines along both curbs
+      [HALF - 0.22, -HALF + 0.22].forEach(function (x) { g.add(flat(0.12, LEN - 0.6, lineMat, x, 0.04, (LEN + 0.6) / 2)); });
       // lane-use arrows: left only, through only, right only
       [[arrows.left, 0.35], [arrows.thru, 3], [arrows.right, 5.65]].forEach(function (q) {
         [7.4, 24].forEach(function (z) {
@@ -188,7 +215,7 @@ window.World = (function () {
       G.legs[a] = g;
     });
 
-    /* ---------- signals: a mast arm per approach with three heads (each grows from its own base) ---------- */
+    /* ---------- signals: a mast arm per approach with three heads on yellow-bordered backplates ---------- */
     var glowTex = canvasTex(128, 128, function (c, w) {
       var grd = c.createRadialGradient(w / 2, w / 2, 0, w / 2, w / 2, w / 2);
       grd.addColorStop(0, "rgba(255,255,255,1)"); grd.addColorStop(0.35, "rgba(255,255,255,.95)");
@@ -202,25 +229,32 @@ window.World = (function () {
       c.fillStyle = "#fff"; c.beginPath();
       c.moveTo(22, 64); c.lineTo(60, 30); c.lineTo(60, 51); c.lineTo(106, 51); c.lineTo(106, 77); c.lineTo(60, 77); c.lineTo(60, 98); c.closePath(); c.fill();
     });
+    var plateTex = canvasTex(128, 256, function (c, w, h) {        // the backplate: dark, with a retroreflective yellow border
+      c.fillStyle = "#F2C230"; c.fillRect(0, 0, w, h);
+      c.fillStyle = "#1B211E"; c.fillRect(11, 11, w - 22, h - 22);
+    });
     var ARROW_ROT = { W: -Math.PI / 2, E: Math.PI / 2, N: Math.PI, S: 0 };   // point each arrow where its left turn goes
     var signals = {};
     var poleMat = mat(COL.pole, { roughness: 0.6 }), houseMat = mat(COL.housing, { roughness: 0.5 });
+    var plateFace = new T.MeshStandardMaterial({ map: plateTex, roughness: 0.7 });
     var lampGeo = new T.CylinderGeometry(0.16, 0.16, 0.08, 18); lampGeo.rotateX(Math.PI / 2);
-    var headGeo = new T.BoxGeometry(0.6, 1.5, 0.48);
+    var headGeo = new T.BoxGeometry(0.6, 1.5, 0.48), plateGeo = new T.BoxGeometry(1.02, 1.92, 0.06);
     Object.keys(APP).forEach(function (a) {
       var A = APP[a], S0 = -(EDGE + 1.2), b = L2W(a, S0, HALF + 3), g = new T.Group();
       g.position.set(b.x, 0, b.z);
       function rel(t) { var q = L2W(a, S0, t); return { x: q.x - b.x, z: q.z - b.z }; }
       var leftAct = { type: "stage", stage: stageOf(a, "left") }, thruAct = { type: "stage", stage: stageOf(a, "thru") };
       var pole = mesh(new T.CylinderGeometry(0.14, 0.19, 5.7, 12), poleMat); pole.position.set(0, 2.85, 0); g.add(pole);
+      var base = mesh(new T.CylinderGeometry(0.3, 0.34, 0.3, 12), poleMat); base.position.set(0, 0.15, 0); g.add(base);
       var am = rel(4.8);
       var arm = mesh(new T.BoxGeometry(0.16, 0.16, 11.4), poleMat); arm.position.set(am.x, 5.5, am.z); arm.rotation.y = yawTo(A.r[0], A.r[1]); g.add(arm);
       pickable(pole, thruAct); pickable(arm, thruAct);
       function head(t, act) {
         var hp = rel(t), h = new T.Group(), lamps = [];
         h.position.set(hp.x, 4.62, hp.z); h.rotation.y = yawTo(-A.d[0], -A.d[1]);
+        var plate = new T.Mesh(plateGeo, [houseMat, houseMat, houseMat, houseMat, plateFace, houseMat]); plate.castShadow = true; h.add(plate);
         h.add(mesh(headGeo, houseMat));
-        var hanger = mesh(new T.CylinderGeometry(0.04, 0.04, 0.2, 6), poleMat); hanger.position.y = 0.84; h.add(hanger);
+        var hanger = mesh(new T.CylinderGeometry(0.04, 0.04, 0.2, 6), poleMat); hanger.position.y = 0.94; h.add(hanger);
         [0.45, 0, -0.45].forEach(function (y) {
           var lm = new T.MeshStandardMaterial({ color: COL.lampOff, emissive: 0x000000, roughness: 0.4 });
           var l = new T.Mesh(lampGeo, lm); l.position.set(0, y, 0.26); h.add(l); lamps.push(lm);
@@ -245,19 +279,28 @@ window.World = (function () {
     var trunkGeo = new T.CylinderGeometry(0.16, 0.22, 1, 7);
     var blobGeo = new T.IcosahedronGeometry(1, 0);
     var coneGeo = new T.ConeGeometry(1, 1, 7);
+    var gable = (function () {                         // a unit gable roof: 1 wide (x), 1 high, 1 deep (z), base at y = 0
+      var sh = new T.Shape(); sh.moveTo(-0.5, 0); sh.lineTo(0.5, 0); sh.lineTo(0, 1); sh.closePath();
+      var ge = new T.ExtrudeGeometry(sh, { depth: 1, bevelEnabled: false }); ge.translate(0, 0, -0.5);
+      return ge;
+    })();
     function out(v) { return v + (v > 0 ? 1.5 : v < 0 ? -1.5 : 0); }   // layout from version 2, moved out for the wider roads
     function tree(x, z, s, pine) {
       if (!free(x, z, 1.4 * s)) return; claim(x, z, 1.4 * s);
-      var g = new T.Group(); g.position.set(x, 0, z); g.rotation.y = Math.random() * Math.PI;
+      var g = new T.Group(), top = new T.Group(); g.position.set(x, 0, z); g.rotation.y = Math.random() * Math.PI;
       var tr = mesh(trunkGeo, mat(COL.trunk)); tr.scale.set(s, s * 1.1, s); tr.position.y = 0.55 * s; g.add(tr);
+      top.position.y = 1.0 * s; g.add(top);                              // the crown pivots just above the trunk, so it can sway
       if (pine) {
-        var c = mesh(coneGeo, mat(COL.pine[Math.floor(Math.random() * 2)], { flatShading: true }));
-        c.scale.set(1.1 * s, 2.8 * s, 1.1 * s); c.position.y = 2.3 * s; g.add(c);
+        var pc = mat(COL.pine[Math.floor(Math.random() * 2)], { flatShading: true });
+        var c1 = mesh(coneGeo, pc); c1.scale.set(1.2 * s, 2.0 * s, 1.2 * s); c1.position.y = 0.9 * s; top.add(c1);
+        var c2 = mesh(coneGeo, pc); c2.scale.set(0.86 * s, 1.7 * s, 0.86 * s); c2.position.y = 1.9 * s; top.add(c2);
       } else {
-        var col = COL.leaf[Math.floor(Math.random() * COL.leaf.length)];
-        var b1 = mesh(blobGeo, mat(col, { flatShading: true })); b1.scale.set(1.25 * s, 1.15 * s, 1.25 * s); b1.position.y = 1.85 * s; g.add(b1);
-        if (Math.random() < 0.5) { var b2 = mesh(blobGeo, mat(col, { flatShading: true })); b2.scale.setScalar(0.75 * s); b2.position.set(0.7 * s, 1.5 * s, 0.3 * s); g.add(b2); }
+        var k = Math.floor(Math.random() * COL.leaf.length), col = COL.leaf[k], lite = COL.leaf[(k + 2) % COL.leaf.length];
+        var b1 = mesh(blobGeo, mat(col, { flatShading: true })); b1.scale.set(1.25 * s, 1.15 * s, 1.25 * s); b1.position.y = 0.85 * s; top.add(b1);
+        var b2 = mesh(blobGeo, mat(lite, { flatShading: true })); b2.scale.setScalar(0.72 * s); b2.position.set(0.55 * s, 1.35 * s, 0.3 * s); top.add(b2);
+        if (Math.random() < 0.5) { var b3 = mesh(blobGeo, mat(col, { flatShading: true })); b3.scale.setScalar(0.66 * s); b3.position.set(-0.6 * s, 0.75 * s, -0.35 * s); top.add(b3); }
       }
+      if (Math.hypot(x, z) < 58) anim.sway.push({ o: top, ph: Math.random() * 6.28, k: 0.7 + Math.random() * 0.6 });
       addDecor(g, x, z);
     }
     function bush(x, z, s) {
@@ -267,18 +310,20 @@ window.World = (function () {
       b.scale.set(0.75 * s, 0.55 * s, 0.75 * s); b.position.y = 0.4 * s; g.add(b);
       addDecor(g, x, z);
     }
-    function hut(x, z, o) {
-      var w = o.w || 3.2, d = o.d || 3.2, h = o.h || 2.2;
+    function house(x, z, o) {                            // walls, a gable roof with eaves, a door, windows and a chimney
+      var w = o.w || 3.4, d = o.d || 3.0, h = o.h || 2.2, rh = o.rh || 1.25;
       claim(x, z, Math.max(w, d) * 0.8);
       var g = new T.Group(); g.position.set(x, 0, z); g.rotation.y = o.rot || 0;
       var walls = mesh(unitBox, mat(o.wall)); walls.scale.set(w, h, d); walls.position.y = h / 2; g.add(walls);
-      var side = Math.max(w, d) + 0.7;
-      var cone = mesh(new T.ConeGeometry(side / Math.SQRT2, h * 0.8, 4), mat(o.roof, { flatShading: true }));
-      cone.rotation.y = Math.PI / 4;
-      var roof = new T.Group(); roof.add(cone); roof.position.y = h + h * 0.4;
-      roof.scale.set((w + 0.7) / side, 1, (d + 0.7) / side); g.add(roof);
-      var door = mesh(unitBox, mat(0x6B4F3A)); door.scale.set(0.7, 1.25, 0.08); door.position.set(0, 0.62, d / 2 + 0.02); g.add(door);
-      [-1, 1].forEach(function (k) { var wd = mesh(unitBox, mat(0xBFE0EE, { roughness: 0.3 })); wd.scale.set(0.55, 0.5, 0.06); wd.position.set(k * w * 0.3, h * 0.62, d / 2 + 0.02); g.add(wd); });
+      var roof = mesh(gable, mat(o.roof, { flatShading: true })); roof.scale.set(w + 0.7, rh, d + 0.6); roof.position.y = h; g.add(roof);
+      var chim = mesh(unitBox, mat(0xB9A48F)); chim.scale.set(0.42, 1.0, 0.42); chim.position.set(w * 0.26, h + rh * 0.55, -d * 0.16); g.add(chim);
+      var door = mesh(unitBox, mat(o.door || 0x6B4F3A)); door.scale.set(0.7, 1.25, 0.08); door.position.set(-w * 0.18, 0.62, d / 2 + 0.02); g.add(door);
+      var step = mesh(unitBox, mat(COL.walk)); step.scale.set(1.0, 0.12, 0.5); step.position.set(-w * 0.18, 0.06, d / 2 + 0.28); g.add(step);
+      [w * 0.22, w * 0.02].forEach(function (wx, n) {
+        if (n && w < 3.2) return;
+        var wd = mesh(unitBox, mat(0xBFE0EE, { roughness: 0.3 })); wd.scale.set(0.6, 0.55, 0.06); wd.position.set(wx + (n ? 0 : 0.12), h * 0.6, d / 2 + 0.02); g.add(wd);
+      });
+      var side = mesh(unitBox, mat(0xBFE0EE, { roughness: 0.3 })); side.scale.set(0.06, 0.55, 0.7); side.position.set(w / 2 + 0.02, h * 0.6, 0); g.add(side);
       addDecor(g, x, z);
     }
     function bench(x, z, rot) {
@@ -325,7 +370,12 @@ window.World = (function () {
       var body = mesh(window.Traffic.roundedBlock(2.1, 6.6, 1.55, 0.45), mat(0xF2B134, { roughness: 0.55 })); body.position.y = 0.32; bus.add(body);
       var band = mesh(window.Traffic.roundedBlock(2.16, 6.2, 0.55, 0.42), mat(0x2E3B42, { roughness: 0.3 })); band.position.y = 1.18; bus.add(band);
       var top = mesh(window.Traffic.roundedBlock(1.9, 6.1, 0.12, 0.4), mat(0xFFF6DE)); top.position.y = 2.08; bus.add(top);
-      g.add(bus);
+      var wheel = new T.CylinderGeometry(0.34, 0.34, 0.24, 14); wheel.rotateZ(Math.PI / 2);
+      bus.add(new T.Mesh(window.Traffic.mergeParts([-1, 1].reduce(function (list, k) {
+        return list.concat([{ geo: wheel, x: k * 1.0, y: 0.34, z: 1.9, color: 0x1E2522 }, { geo: wheel, x: k * 1.0, y: 0.34, z: -1.9, color: 0x1E2522 }]);
+      }, [{ geo: new T.BoxGeometry(0.34, 0.16, 0.06), x: 0.6, y: 0.62, z: 3.31, color: 0xFFF3C4 }, { geo: new T.BoxGeometry(0.34, 0.16, 0.06), x: -0.6, y: 0.62, z: 3.31, color: 0xFFF3C4 }])),
+        new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.6 })));
+      g.add(bus); anim.bus = bus;
       recenter(g, X, 11.5);
       claim(X, 13.5, 3);
       var act = pickable(g, { type: "link", href: "tour.html" });
@@ -393,16 +443,28 @@ window.World = (function () {
       anchors.push({ kind: "obj", text: "Notice board · CV", short: "CV", arrow: "▸", x: x, y: 3.8, z: z, action: act });
     })();
 
-    /* NE: the ITS Lab (opens research) + a pond */
+    /* NE: the ITS Lab (opens research), with solar panels and a turning radar dish, and a pond */
     (function () {
       var g = new T.Group(), x = 18.5, z = -18.5;
       var walls = mesh(unitBox, mat(0xF6F4EE)); walls.scale.set(8.5, 3.2, 6); walls.position.set(x, 1.6, z); g.add(walls);
       var roof = mesh(unitBox, mat(0x4F7FBF)); roof.scale.set(9.0, 0.3, 6.5); roof.position.set(x, 3.35, z); g.add(roof);
-      var band = mesh(unitBox, mat(0x9CCBE0, { roughness: 0.25 })); band.scale.set(7.6, 0.8, 0.06); band.position.set(x, 2.0, z + 3.02); g.add(band);
+      var band = mesh(unitBox, mat(0x9CCBE0, { roughness: 0.25 })); band.scale.set(7.6, 0.8, 0.06); band.position.set(x, 1.75, z + 3.02); g.add(band);
       var door = mesh(unitBox, mat(0x2E3B42)); door.scale.set(1.2, 1.5, 0.06); door.position.set(x - 2.5, 0.75, z + 3.03); g.add(door);
-      var dp = mesh(new T.CylinderGeometry(0.08, 0.08, 1.2, 8), poleMat); dp.position.set(x + 2.6, 4.1, z - 1); g.add(dp);
-      var dish = mesh(new T.CylinderGeometry(0.95, 0.15, 0.45, 20), mat(0xEDEFF0)); dish.position.set(x + 2.6, 4.85, z - 1); dish.rotation.z = 0.55; g.add(dish);
-      var ant = mesh(new T.CylinderGeometry(0.04, 0.04, 2.2, 6), poleMat); ant.position.set(x - 3, 4.5, z - 2); g.add(ant);
+      var nameTex = canvasTex(512, 96, function (c, w, h) {
+        c.fillStyle = "#17344F"; c.fillRect(0, 0, w, h); c.fillStyle = "#fff"; c.font = "900 62px Overpass, Arial, sans-serif";
+        c.textAlign = "center"; c.textBaseline = "middle"; c.fillText("ITS  LAB", w / 2, h / 2 + 4);
+      });
+      var nm = mat(0x17344F);
+      var name = new T.Mesh(new T.BoxGeometry(4.2, 0.78, 0.1), [nm, nm, nm, nm, new T.MeshStandardMaterial({ map: nameTex, roughness: 0.6 }), nm]);
+      name.position.set(x + 0.6, 2.72, z + 3.06); g.add(name);
+      [-2.3, -0.2, 1.9].forEach(function (k) {                                   // solar panels
+        var pn = mesh(unitBox, mat(0x23406B, { roughness: 0.3 })); pn.scale.set(1.8, 0.06, 2.6); pn.position.set(x + k - 0.6, 3.56, z + 0.9); pn.rotation.x = 0.16; g.add(pn);
+      });
+      var dp = mesh(new T.CylinderGeometry(0.08, 0.08, 1.2, 8), poleMat); dp.position.set(x + 2.6, 4.1, z - 1.6); g.add(dp);
+      var dishG = new T.Group(); dishG.position.set(x + 2.6, 4.85, z - 1.6);
+      var dish = mesh(new T.CylinderGeometry(0.95, 0.15, 0.45, 20), mat(0xEDEFF0)); dish.rotation.z = 0.55; dishG.add(dish);
+      g.add(dishG); anim.dish = dishG;
+      var ant = mesh(new T.CylinderGeometry(0.04, 0.04, 2.2, 6), poleMat); ant.position.set(x - 3.6, 4.5, z - 2); g.add(ant);
       recenter(g, x, z); claim(x, z, 5.6);
       var act = pickable(g, { type: "stage", stage: 2 });
       addDecor(g, x, z);
@@ -410,20 +472,24 @@ window.World = (function () {
       var pg = new T.Group(); pg.position.set(32.5, 0, -13);
       var pond = new T.Mesh(new T.CircleGeometry(1, 40), mat(0x9FCFE2, { roughness: 0.2 })); pond.rotation.x = -Math.PI / 2; pond.scale.set(4.2, 2.8, 1); pond.position.y = 0.02; pond.receiveShadow = true; pg.add(pond);
       var rim = new T.Mesh(new T.RingGeometry(1, 1.12, 40), mat(0xE6F1E2)); rim.rotation.x = -Math.PI / 2; rim.scale.set(4.2, 2.8, 1); rim.position.y = 0.025; pg.add(rim);
+      [[-1.4, -0.5, 1.5], [0.9, 0.6, 1.1], [1.9, -0.9, 0.8], [-0.4, 1.2, 0.9]].forEach(function (q, n) {   // glints on the water
+        var sh = new T.Mesh(new T.PlaneGeometry(q[2], 0.09), new T.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.5, depthWrite: false }));
+        sh.rotation.x = -Math.PI / 2; sh.position.set(q[0], 0.03, q[1]); pg.add(sh); anim.shimmer.push({ m: sh.material, o: sh, ph: n * 1.7, x: q[0] });
+      });
       claim(32.5, -13, 4.6); addDecor(pg, 32.5, -13);
     })();
 
-    /* huts, benches, lamps, trees, bushes, flowers */
-    hut(-20.5, -17.5, { wall: 0xF6E7B8, roof: 0xD9843E, rot: 0.1 });
-    hut(-28.5, -22.5, { wall: 0xF4F1EA, roof: 0x5E8FCB, w: 3.6, d: 3.0, rot: -0.2 });
-    hut(-16.5, -26.5, { wall: 0xF1C9B5, roof: 0xB8574A, w: 2.6, d: 2.6, h: 1.9, rot: 0.3 });
-    hut(-27.5, 14.5, { wall: 0xE9F0F6, roof: 0x3E8A6A, rot: -0.15 });
-    hut(-23.5, 23.5, { wall: 0xF6E7B8, roof: 0xB8574A, w: 2.8, d: 2.8, rot: 0.25 });
-    hut(31.5, 16.5, { wall: 0xF1C9B5, roof: 0x5E8FCB, w: 3.4, d: 3.0, rot: 0.15 });
-    hut(26.5, 24.5, { wall: 0xF4F1EA, roof: 0xD9843E, w: 2.8, d: 2.8, h: 2.0, rot: -0.3 });
-    hut(35.5, -23.5, { wall: 0xF6E7B8, roof: 0x3E8A6A, w: 3.0, d: 3.0, rot: 0.2 });
-    hut(-37.5, 22, { wall: 0xE9F0F6, roof: 0xD9843E, w: 3.0, d: 3.0, rot: 0.4 });
-    hut(41.5, 13.5, { wall: 0xF6E7B8, roof: 0xB8574A, w: 2.6, d: 2.6, rot: 0.1 });
+    /* houses, benches, lamps, trees, bushes, flowers */
+    house(-20.5, -17.5, { wall: 0xF6E7B8, roof: 0xD9843E, rot: 0.1 });
+    house(-28.5, -22.5, { wall: 0xF4F1EA, roof: 0x5E8FCB, w: 3.8, d: 3.0, rot: -0.2, door: 0x2E5E8C });
+    house(-16.5, -26.5, { wall: 0xF1C9B5, roof: 0xB8574A, w: 2.8, d: 2.6, h: 1.9, rot: 0.3 });
+    house(-27.5, 14.5, { wall: 0xE9F0F6, roof: 0x3E8A6A, rot: -0.15, door: 0x9A4B3C });
+    house(-23.5, 23.5, { wall: 0xF6E7B8, roof: 0xB8574A, w: 3.0, d: 2.8, rot: 0.25 });
+    house(31.5, 16.5, { wall: 0xF1C9B5, roof: 0x5E8FCB, w: 3.6, d: 3.0, rot: 0.15 });
+    house(26.5, 24.5, { wall: 0xF4F1EA, roof: 0xD9843E, w: 3.0, d: 2.8, h: 2.0, rot: -0.3, door: 0x2E5E8C });
+    house(35.5, -23.5, { wall: 0xF6E7B8, roof: 0x3E8A6A, w: 3.2, d: 3.0, rot: 0.2 });
+    house(-37.5, 22, { wall: 0xE9F0F6, roof: 0xD9843E, w: 3.2, d: 3.0, rot: 0.4 });
+    house(41.5, 13.5, { wall: 0xF6E7B8, roof: 0xB8574A, w: 2.8, d: 2.6, rot: 0.1 });
     bench(-14.7, 12.1, 0); bench(16, -12.2, Math.PI);
     [[-15.5, 11.1], [-31.5, 11.1], [31.5, 11.1], [-15.5, -11.1], [29.5, -11.1], [11.1, 31.5], [-11.1, 27.5], [11.1, -29.5], [-11.1, -31.5]].forEach(function (q) { lampPost(q[0], q[1]); });
     flowers(-21.5, 19.5, 26, 2.6); flowers(-23.5, -14, 22, 2.2); flowers(27.5, 20.5, 22, 2.4); flowers(16.5, -25.5, 18, 2);
@@ -450,7 +516,7 @@ window.World = (function () {
     decor.sort(function (p1, p2) { return p1.dist - p2.dist; });
     var boxPick = [];
     G.box.traverse(function (o) { if (o.isMesh) boxPick.push(o); });
-    return { picks: picks, anchors: anchors, signals: signals, groups: G, decor: decor, boxPick: boxPick };
+    return { picks: picks, anchors: anchors, signals: signals, groups: G, decor: decor, boxPick: boxPick, anim: anim };
   }
 
   /* each head and marker is 'r' | 'y' | 'g'; the left-turn head shows arrows */
@@ -468,6 +534,21 @@ window.World = (function () {
     sig.arrow.material.color.setHex(LAMP[left]);
     sig.ball.material.color.setHex(LAMP[thru]);
   }
+  // the small ambient movements: cloud shadows drift, crowns sway, the dish turns, the pond glints, the bus idles
+  function animate(anim, t, dt) {
+    if (anim.clouds) { anim.clouds.offset.x = (t * 0.006) % 1; anim.clouds.offset.y = (t * 0.0025) % 1; }
+    for (var i = 0; i < anim.sway.length; i++) {
+      var s = anim.sway[i];
+      s.o.rotation.z = 0.028 * s.k * Math.sin(t * 0.9 * s.k + s.ph);
+      s.o.rotation.x = 0.02 * s.k * Math.sin(t * 0.7 * s.k + s.ph * 1.7);
+    }
+    if (anim.dish) anim.dish.rotation.y = t * 0.35;
+    anim.shimmer.forEach(function (q) {
+      var w = (Math.sin(t * 0.8 + q.ph) + 1) / 2;
+      q.m.opacity = 0.12 + 0.5 * w; q.o.position.x = q.x + 0.25 * Math.sin(t * 0.3 + q.ph);
+    });
+    if (anim.bus) anim.bus.position.y = 0.012 * Math.sin(t * 9);
+  }
 
-  return { APP: APP, SPOTS: SPOTS, stageOf: stageOf, L2W: L2W, yawTo: yawTo, LEG: LEG, HALF: HALF, EDGE: EDGE, LANE: LANE, COL: COL, build: build, setSignal: setSignal };
+  return { APP: APP, SPOTS: SPOTS, stageOf: stageOf, L2W: L2W, yawTo: yawTo, LEG: LEG, HALF: HALF, EDGE: EDGE, LANE: LANE, COL: COL, build: build, setSignal: setSignal, animate: animate };
 })();

@@ -55,10 +55,13 @@
   h += sec("Research interests", "<p>" + esc(D.interests.join("; ")) + ".</p>");
   h += sec("Education", S.education.map(entry).join(""));
   h += sec("Research experience", S.research.map(entry).join(""));
-  h += sec("Publications", S.papers.map(function (p) {
+  function cite(p) {
     return '<div class="cv-entry"><p>' + esc(p.authors) + " (" + esc(p.date) + "). " + esc(p.title) + ". <i>" + esc(p.venue) + "</i>." +
-      (p.href ? ' <a href="' + esc(p.href) + '" target="_blank" rel="noopener">ResearchGate ↗</a>' : "") + "</p></div>";
-  }).join(""));
+      (p.href ? ' <a href="' + esc(p.href) + '" target="_blank" rel="noopener">' + esc(p.linkLabel || "Link") + " ↗</a>" : "") + "</p></div>";
+  }
+  h += sec("Conference papers", S.papers.map(cite).join(""));
+  if (S.reports) h += sec("Technical reports", S.reports.map(cite).join(""));
+  if (S.posters) h += sec("Posters", S.posters.map(cite).join(""));
   h += sec("Teaching", S.teaching.map(entry).join(""));
   h += sec("Professional experience", S.work.map(entry).join(""));
   h += sec("Selected projects", S.projects.map(entry).join(""));
