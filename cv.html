@@ -1,0 +1,586 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#103a2d">
+<title>Curriculum vitae · Khandokar Tanvir Rahman</title>
+<meta name="description" content="Education, research, publications, teaching and engineering experience of Khandokar Tanvir Rahman, a graduate student at Western Michigan University.">
+<link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+<style>
+:root{
+  --cream:#f8eacd;--paper:#fff9ec;--ink:#103a2d;--accent:#215c40;
+  --muted:#485340;--line:#35492f3b;--mark:#cdee70;
+  --bar:66px;--space:clamp(24px,6vw,100px);--max:1136px;
+  font-family:Cambria, Georgia, serif;color:var(--ink);background:var(--paper);
+  -webkit-text-size-adjust:100%
+}
+:where(section,article,main)[id]{scroll-margin-top:calc(var(--bar) + 22px)}
+*{box-sizing:border-box}
+body,h1,h2,h3,p,ul,dl,dd{margin:0}
+body{font-size:17px;line-height:1.58}
+a{color:var(--accent);text-decoration-thickness:.075em;text-underline-offset:.19em}
+a:hover{text-decoration-thickness:.13em}
+button{border:0;background:none;font:inherit;cursor:pointer;color:inherit;padding:0}
+a:focus-visible,button:focus-visible{outline:3px solid currentColor;outline-offset:4px}
+::selection{background:var(--mark);color:var(--ink)}
+.wrap{width:min(calc(100% - var(--space) * 2),var(--max));margin-inline:auto}
+.i{width:1.22em;height:1.22em;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.bar{position:sticky;inset-block-start:0;z-index:4;background:var(--ink);color:var(--paper);border-bottom:1px solid #fffce635}
+.bar .wrap,.bar a,.bar button,footer .wrap,footer a{display:flex;align-items:center}
+.bar .wrap{justify-content:space-between;gap:18px;height:calc(var(--bar) - 1px)}
+.bar a,.bar button,footer a{gap:.56em;font-size:16px;font-weight:600;color:inherit;text-decoration:none;min-height:42px}
+.bar a:hover,.bar button:hover{color:var(--mark)}
+.bar .back{margin-right:auto}
+.bar .back .i{stroke:var(--mark)}
+.bar #print{background:var(--mark);color:var(--ink);border-radius:8px;padding-inline:17px}
+.bar #print:hover{background:var(--paper)}
+.bar #print:focus-visible{outline-color:var(--mark)}
+.bar #sections,.bar [hidden]{display:none}
+header{position:relative;background:var(--ink);isolation:isolate;color:var(--paper);overflow:hidden}
+header .wrap{padding-block:46px 49px}
+.drawing{position:absolute;height:100%;width:auto;right:max(-8%,calc(50% - 815px));top:0;z-index:-1;pointer-events:none}
+.label{display:flex;align-items:center;gap:.69em;font-weight:600;color:var(--mark);font-size:17px}
+.label:before{content:"";width:1.5em;height:3px;background:currentColor}
+h1{font-size:clamp(38px,4.5vw,62px);line-height:1.05;letter-spacing:-.044em;font-weight:650;margin:.22em 0 .32em;text-wrap:balance}
+.role{font-size:clamp(17px,1.45vw,21px);line-height:1.43;color:var(--cream)}
+.contact{display:flex;align-items:center;gap:10px 28px;flex-wrap:wrap;margin-top:21px;font-size:16px}
+.contact a,.contact span{display:inline-flex;align-items:center;gap:.55em;color:inherit;line-height:1.4}
+.contact .i{color:var(--mark)}
+.contact a:hover{color:var(--mark)}
+.content{display:grid;grid-template-columns:250px minmax(0,1fr);gap:clamp(40px,6.5vw,92px);align-items:start;margin-block:43px 72px}
+nav{position:sticky;top:calc(var(--bar) + 23px);max-height:calc(100vh - var(--bar) - 43px);padding:4px 6px 8px 3px;overflow:auto;scrollbar-width:thin;scrollbar-color:var(--line) transparent}
+nav p{font-weight:700;font-size:17px;letter-spacing:-.013em;margin-bottom:12px}
+nav a{display:block;position:relative;padding:6px 0 6px 26px;font-size:15.5px;line-height:1.52;color:var(--muted);text-decoration:none}
+nav a:before,nav a:after{content:"";position:absolute}
+nav a:before{left:6px;inset-block:0;border-left:2px solid #bbc5a8}
+nav a:first-of-type:before{top:50%}
+nav a:last-of-type:before{bottom:50%}
+nav a:after{left:2px;top:calc(50% - 5px);box-sizing:border-box;width:10px;height:10px;border-radius:50%;border:2px solid #77886c;background:var(--paper)}
+nav a[aria-current],nav a:hover{font-weight:600;color:var(--ink)}
+nav a[aria-current]:after,nav a:hover:after{background:var(--mark);border:3px solid var(--accent);width:14px;height:14px;left:0;top:calc(50% - 7px)}
+nav a:focus-visible{outline-offset:-1px}
+main{min-width:0}
+section+section{padding-top:34px;border-top:1px solid var(--line);margin-top:38px}
+h2{font-size:clamp(26px,2.45vw,34px);font-weight:650;letter-spacing:-.038em;line-height:1.2;margin-bottom:.74em;text-wrap:balance}
+h3{font-weight:650;font-size:20px;letter-spacing:-.018em;line-height:1.33;text-wrap:pretty}
+article+article{margin-top:27px}
+article p,article ul,.interests,dd{color:#303f35}
+.row{display:flex;align-items:baseline;justify-content:space-between;gap:.18em 1.3em}
+.when{color:var(--accent);font-size:15px;font-weight:600;font-variant-numeric:tabular-nums;flex:none;white-space:nowrap}
+.place{color:var(--accent);margin-top:4px;font-weight:500}
+article p+p,article ul{margin-top:.52em}
+ul{padding-left:1.15em}
+li+li{margin-top:.26em}
+li::marker{color:var(--accent)}
+.interests{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.26em 1.58em;padding-left:1.12em}
+.interests>li{margin:0}
+.interests>li:last-child{grid-column:1/-1}
+.gpa{white-space:nowrap}
+.publication h3{margin-bottom:7px}
+.publication .source{font-style:italic;color:var(--muted);margin-top:0}
+.publication a{display:inline-flex;align-items:center;gap:.3em;font-weight:600;margin-top:7px;font-size:16px}
+.publication .i{width:1em;height:1em}
+.courses{margin-top:.39em}
+dl{display:grid;grid-template-columns:33% 1fr;gap:17px 26px}
+dt{font-weight:650;line-height:1.4}
+.compact h3{font-size:18px}
+.compact article+article{margin-top:19px}
+.compact .place{margin-top:2px}
+footer{background:var(--cream);border-top:1px solid var(--line)}
+footer .wrap{justify-content:space-between;gap:12px;flex-wrap:wrap;padding-block:20px}
+footer a:hover{text-decoration:underline}
+@media screen and (max-width:1090px){
+  .drawing{right:-160px;opacity:.74}
+  .content{grid-template-columns:227px minmax(0,1fr);gap:33px}
+  .interests{display:block}
+  .interests>li+li{margin-top:.15em}
+}
+@media screen and (max-width:940px){
+  :root{--max:760px;--bar:61px}
+  .content{display:block;margin-top:32px}
+  .bar #sections:not([hidden]){display:flex}
+  .bar #sections[aria-expanded="true"]{color:var(--mark)}
+  nav{position:static;max-height:none;margin-bottom:2em}
+  nav a{padding-block:8px}
+  .enhanced nav{position:fixed;z-index:3;inset:var(--bar) 0 auto auto;background:var(--paper);
+    width:min(100%,370px);max-height:calc(100dvh - var(--bar));padding:18px var(--space) 25px;
+    box-shadow:0 15px 30px #103a2d30;overscroll-behavior:contain;border-bottom-left-radius:12px}
+  .enhanced nav:not(.open){display:none}
+  .enhanced nav p{display:none}
+  .drawing{right:-210px;opacity:.54}
+}
+@media screen and (max-width:730px){
+  :root{--space:5.6vw;--bar:59px}
+  body{font-size:16.5px}
+  .drawing{display:none}
+  header .wrap{padding-block:32px 35px}
+  .label{font-size:15px}
+  h1{font-size:clamp(30px,9vw,46px);margin:.31em 0 .4em;text-wrap:wrap}
+  .contact{font-size:15px;gap:11px;margin-top:18px}
+  .contact a{overflow-wrap:anywhere}
+  .contact a,.contact span{min-width:0}
+  .bar .wrap{gap:18px}
+  .bar a,.bar button,footer a{font-size:15px;gap:7px}
+  .bar #print{padding-inline:12px;min-height:38px}
+  .row{display:flex;flex-direction:column-reverse;gap:3px}
+  h3{font-size:19px}
+  section+section{margin-top:29px;padding-top:27px}
+  .when{font-size:14px}
+  article+article{margin-top:24px}
+  .content{margin-bottom:44px}
+  dl{display:block}
+  dd{margin-top:2px}
+  dt+dd:not(:last-child){margin-bottom:14px}
+}
+@media screen and (max-width:540px){
+  .wide{display:none}
+  .bar .wrap{gap:clamp(9px,4vw,23px)}
+  .bar a,.bar button,footer a{font-size:14px;gap:5px}
+  .bar #print{padding-inline:11px}
+  .bar #sections{margin-right:auto}
+  .bar .back{margin-right:0}
+  .contact{flex-direction:column;align-items:flex-start}
+}
+@media screen and (max-width:360px){
+  .bar #sections .i{display:none}
+  .bar #print{padding-inline:8px}
+  .contact{font-size:14px}
+}
+@media screen and (pointer:coarse), screen and (max-width:940px){
+  .bar a,.bar button,.bar #print,footer a,nav a,.contact a,.publication a{min-height:44px}
+  .contact a{margin-block:-8px}
+  .publication a{margin-top:1px;max-width:100%}
+  nav{overscroll-behavior:contain}
+  nav a{display:flex;align-items:center}
+  h1,main,.contact a,nav a{overflow-wrap:anywhere}
+  .role{text-wrap:balance}
+}
+@media screen and (max-width:700px){
+  .bar span.wide{display:none}
+  .bar .wrap{justify-content:space-between}
+  .bar .back,.bar #sections{margin-right:0}
+  .publication a{display:inline-block;padding-block:10px;font-size:15px}
+  .publication a .i{margin-left:.28em;vertical-align:-.14em}
+}
+@media(prefers-reduced-motion:no-preference){
+  html{scroll-behavior:smooth}
+}
+@page{margin:14mm 16mm}
+@media print{
+  :root{--paper:white;--ink:#102f24;--accent:#194e37;--muted:#253d33}
+  body{font-size:10.5pt;line-height:1.29}
+  #research,#education{line-height:1.25}
+  nav,footer,.bar,.drawing,.label:before,.contact .i,.publication .i{display:none}
+  .wrap{width:auto;margin:0}
+  header{background:white;color:var(--ink);overflow:visible}
+  header .wrap{padding:0 0 9pt;border-bottom:1.5pt solid var(--accent)}
+  .label{font-size:10pt;color:var(--accent)}
+  h1{font-size:23pt;margin:2pt 0 4pt}
+  .role,.contact{font-size:10.5pt;color:var(--ink);margin:0}
+  .role br{display:none}
+  .role span:before{content:' · '}
+  .contact{gap:13pt;margin-top:3pt}
+  .contact a{color:var(--ink)}
+  .content{display:block}
+  article,dl,li,.publication{break-inside:avoid}
+  .row,h2,h3,dt{break-after:avoid}
+  section,section+section{padding-top:9pt;margin:0;border-top:none}
+  h2{font-size:14pt;margin-bottom:4pt;color:var(--accent)}
+  h3,.compact h3{font-size:11pt;line-height:1.25}
+  .when{font-size:10pt}
+  .place,.compact .place,article p+p,article ul,.courses{margin-top:2pt}
+  .interests,li+li{margin-top:0}
+  .interests{gap:0 14pt;grid-template-columns:1fr 1fr}
+  .interests>li:last-child{grid-column:1/-1}
+  article+article,.compact article+article{margin-top:6pt}
+  .publication h3{margin-bottom:1pt}
+  .publication a{display:inline;font-size:10pt;margin:0;white-space:nowrap}
+  .publication .source{display:inline}
+  dl{gap:4pt 12pt}
+  #papers,#projects{break-before:page;padding:0}
+}
+</style>
+</head>
+<body id="top">
+<div class="bar">
+  <div class="wrap">
+    <a class="back" href="index.html#overview" aria-label="Back to overview">
+      <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7"/></svg>
+      <span>Back<span class="wide"> to overview</span></span>
+    </a>
+    <a class="wide" href="journey.html">Journey</a>
+    <button id="sections" type="button" aria-controls="outline" aria-expanded="false" hidden>
+      <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3 6h.15M3 12h.15M3 18h.15"/></svg>
+      Sections
+    </button>
+    <button id="print" type="button" aria-label="Print or save as PDF" hidden>
+      <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8V3h12v5M6 17H3V8h18v9h-3M6 13h12v8H6zM17 11h1"/></svg>
+      <span>Print<span class="wide"> or save as PDF</span></span>
+    </button>
+  </div>
+</div>
+<header>
+  <svg class="drawing" viewBox="0 0 482 310" fill="none" aria-hidden="true" focusable="false">
+    <defs>
+      <path id="bypass" d="M14 354C14 202 74 184 204 184H264C394 184 402 108 402-28"/>
+      <path id="ramp" d="M150 184C288 184 194-75 342-27"/>
+      <path id="loop" d="M285 179C338 168 379 131 361 89C342 43 269 60 270 113C270 158 338 170 340 228C342 268 319 321 272 348"/>
+      <path id="main-road" d="M218 -36C215 58 234 94 269 154S294 286 244 344"/>
+      <path id="ramp2" d="M35 355C70 220 104 216 146 211C233 201 236 329 154 328C57 327 145 187 208 184"/>
+    </defs>
+    <g stroke="#427c5c" stroke-width="22" opacity=".7">
+      <use href="#loop"/><use href="#ramp"/><use href="#ramp2"/>
+    </g>
+    <g stroke="#103a2d" stroke-width="19">
+      <use href="#loop"/><use href="#ramp"/><use href="#ramp2"/>
+    </g>
+    <use href="#bypass" stroke="#558968" stroke-width="36"/>
+    <use href="#bypass" stroke="#1a503a" stroke-width="33"/>
+    <use href="#bypass" stroke="#8cac73" stroke-width="1.4" stroke-dasharray="7 6"/>
+    <use href="#main-road" stroke="#103a2d" stroke-width="47"/>
+    <use href="#main-road" stroke="#658c61" stroke-width="37"/>
+    <use href="#main-road" stroke="#1a503a" stroke-width="34"/>
+    <use href="#main-road" stroke="#92b578" stroke-width="1.4" stroke-dasharray="7 6"/>
+    <g stroke-width="8.3" stroke-linecap="round">
+      <path d="M217 8l1 14M74 205l13-6M275 229l1-12M408 77l-2 14" stroke="#e7d4ae"/>
+      <path d="M238 70l6 15M146 176h15M193 192h16M347 164l12-10" stroke="#cdee70"/>
+      <path d="M365 89l3 12M290 182l4 15M167 211l12 6" stroke="#f4b666"/>
+    </g>
+  </svg>
+  <div class="wrap">
+    <p class="label">Curriculum vitae</p>
+    <h1>Khandokar Tanvir Rahman</h1>
+    <p class="role">M.S. student in Civil Engineering (Transportation)<br><span>Western Michigan University</span></p>
+    <div class="contact">
+      <span><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.7"/></svg>Kalamazoo, Michigan</span>
+      <a href="journey.html#contact"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="5" width="19" height="14" rx="2"/><path d="m3 6 9 7 9-7"/></svg>khandokartanvir.rahman@wmich.edu</a>
+    </div>
+  </div>
+</header>
+<div class="content wrap">
+  <nav id="outline" aria-label="CV sections">
+    <p>On this page</p>
+    <a href="#interests">Research interests</a>
+    <a href="#education">Education</a>
+    <a href="#research">Research experience</a>
+    <a href="#papers">Conference papers</a>
+    <a href="#reports">Technical reports</a>
+    <a href="#posters">Posters</a>
+    <a href="#teaching">Teaching</a>
+    <a href="#work">Professional experience</a>
+    <a href="#projects">Selected projects</a>
+    <a href="#skills">Technical skills</a>
+    <a href="#leadership">Leadership and activities</a>
+    <a href="#awards">Awards</a>
+  </nav>
+  <main id="cv">
+    <section id="interests">
+      <h2>Research interests</h2>
+      <ul class="interests">
+        <li>Intelligent transportation systems (ITS)</li>
+        <li>Transportation safety</li>
+        <li>Connected and automated vehicles</li>
+        <li>Traffic operations</li>
+        <li>Work-zone analysis</li>
+        <li>Transportation planning</li>
+        <li>Traffic flow modeling and simulation</li>
+      </ul>
+    </section>
+    <section id="education">
+      <h2>Education</h2>
+      <article>
+        <div class="row">
+          <h3>M.S. in Civil Engineering (Transportation)</h3>
+          <span class="when">Aug 2025 – present</span>
+        </div>
+        <p class="place">Western Michigan University, Kalamazoo, Michigan · <span class="gpa">GPA 3.88 / 4.00</span></p>
+        <p>Graduate coursework includes Transportation Planning, Travel Demand Analysis, Traffic Safety Engineering, Construction Project Delivery Systems, Civil Systems Analysis, and Modeling and Analysis of Civil Engineering Application.</p>
+      </article>
+      <article>
+        <div class="row">
+          <h3>B.Sc. in Civil Engineering (Transportation)</h3>
+          <span class="when">May 2023</span>
+        </div>
+        <p class="place">Bangladesh University of Engineering and Technology (BUET), Dhaka, Bangladesh · <span class="gpa">GPA 3.49 / 4.00</span></p>
+        <p>Thesis · <i>A study on waterbus service to analyze user preferences and implement solutions</i></p>
+      </article>
+    </section>
+    <section id="research">
+      <h2>Research experience</h2>
+      <article id="work-zones">
+        <div class="row">
+          <h3>Graduate research assistant</h3>
+          <span class="when">Aug 2025 – present</span>
+        </div>
+        <p class="place">Intelligent Transportation System Lab, Western Michigan University</p>
+        <p>The Michigan Department of Transportation (MDOT) sponsored <i>Evaluation of MDOT’s methodology for estimating work zone user delay times and costs</i>.</p>
+        <ul>
+          <li>Analyzed speeds, traffic volumes, travel times, lane closures and work-zone layouts using RITIS, Bluetooth, API feeds, Microwave Vehicle Detection Systems (MVDS) and camera video.</li>
+          <li>Cleaned, processed, visualized and compared the data to assess each source’s consistency and suitability for evaluating delays and queues in work zones.</li>
+          <li>Reviewed vehicle operating cost (VOC) methods for transparency, validity, ease of use and compatibility with available data. The review supported omitting monetary estimates of VOC when roadway condition data were insufficient.</li>
+        </ul>
+      </article>
+      <article id="kalamazoo">
+        <div class="row">
+          <h3>Intersection safety audits, Downtown Kalamazoo Vitality Study</h3>
+          <span class="when">2026 – present</span>
+        </div>
+        <p class="place">Intelligent Transportation System Lab, Western Michigan University · City of Kalamazoo</p>
+        <ul>
+          <li>Used automated video analysis to detect and track pedestrians, cyclists and vehicles at downtown intersections. Examined counts, speeds, crossing behavior and surrogate safety measures, including post-encroachment time and time to collision.</li>
+          <li>Prepared an audit report for city review with a proposed multi-camera layout and candidate intersections for the next phase.</li>
+        </ul>
+      </article>
+      <article>
+        <div class="row">
+          <h3>Undergraduate research</h3>
+          <span class="when">2022 – 2023</span>
+        </div>
+        <p class="place">BUET</p>
+        <ul>
+          <li>Designed and conducted a survey of passenger preferences and service barriers in Dhaka’s waterbus system. Used the findings to recommend operational improvements for the undergraduate thesis.</li>
+          <li>Analyzed police crash records from 2009–2015 and used ARIMA time-series models to forecast crashes involving unauthorized vehicles for 2016–2020. Examined collision and severity patterns for safety planning.</li>
+        </ul>
+      </article>
+    </section>
+    <section id="papers">
+      <h2>Conference papers</h2>
+      <article class="publication" id="waterbus">
+        <h3>A study on waterbus services using passenger preferences data and the way forward</h3>
+        <p>Rahman, K. T., Shristi, N. T., Shahriar, S. M. F., &amp; Rahman, M. M. (March 2024).</p>
+        <p class="source">7th International Conference on Civil Engineering for Sustainable Development (ICCESD 2024).</p>
+        <a href="https://www.researchgate.net/publication/379118004" target="_blank" rel="noopener">Waterbus paper on ResearchGate<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M6 6h12v12"/></svg></a>
+      </article>
+      <article class="publication" id="forecasting">
+        <h3>Time series forecasting the unauthorized vehicle-related crashes in Bangladesh</h3>
+        <p>Huq, A. S., Rahman, K. T., &amp; Shristi, N. T. (December 2022).</p>
+        <p class="source">6th International Conference on Advances in Civil Engineering (ICACE 2022), CUET, Chattogram.</p>
+        <a href="https://www.researchgate.net/publication/368713906" target="_blank" rel="noopener">Crash forecasting paper on ResearchGate<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M6 6h12v12"/></svg></a>
+      </article>
+    </section>
+    <section id="reports">
+      <h2>Technical reports</h2>
+      <article class="publication">
+        <h3>Evaluation of MDOT’s methodology for estimating work zone user delay times &amp; costs</h3>
+        <p>Oh, J.-S., Kwigizile, V., Liu, H., Al-Nabulsi, D., Novat, N., &amp; Rahman, K. (August 2026).</p>
+        <p class="source">Final report SPR-1774, Michigan Department of Transportation.</p>
+        <a href="https://www.michigan.gov/mdot/programs/research/research-projects/recently-completed-projects/spr-1774" target="_blank" rel="noopener">MDOT project page<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M6 6h12v12"/></svg></a>
+      </article>
+    </section>
+    <section id="posters">
+      <h2>Posters</h2>
+      <article class="publication">
+        <h3>Safety and operational evaluation of a signal-controlled turbo roundabout retrofit for a high-crash two-lane roundabout</h3>
+        <p>Rahman, K. T. (2026).</p>
+        <p class="source">Presented at the 2026 ITE Michigan Fall Technical Session, Western Michigan University.</p>
+        <p class="source">Also presented at the International Research Exhibition and Presentation of Posters during Western Michigan University’s International Education Week, November 8–15, 2026.</p>
+        <a href="assets/poster-turbo-roundabout.pdf" target="_blank" rel="noopener">Open poster (PDF)<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M6 6h12v12"/></svg></a>
+      </article>
+    </section>
+    <section id="teaching">
+      <h2>Teaching</h2>
+      <article>
+        <div class="row">
+          <h3>Graduate teaching assistant</h3>
+          <span class="when">Aug 2025 – present</span>
+        </div>
+        <p class="place">Western Michigan University</p>
+        <p class="courses">CCE 4300 – Traffic Design and CCE 3300 – Transportation Engineering</p>
+      </article>
+      <article>
+        <div class="row">
+          <h3>Adjunct lecturer</h3>
+          <span class="when">Spring and summer 2025</span>
+        </div>
+        <p class="place">Presidency University, Dhaka, Bangladesh</p>
+        <p class="courses">Transportation Engineering Sessional I, Computer Programming Sessional, Environmental Engineering Sessional I, Environmental Engineering II, and Hydrology and Irrigation Engineering</p>
+      </article>
+    </section>
+    <section id="work">
+      <h2>Professional experience</h2>
+      <article>
+        <div class="row">
+          <h3>Assistant engineer</h3>
+          <span class="when">Apr 2024 – Aug 2025</span>
+        </div>
+        <p class="place">Indetechs Software Limited, Dhaka, Bangladesh</p>
+        <p>Worked on the Climate Change Citizens Engagement Toolbox for Dealing with Societal Resilience (CLIMAS).</p>
+        <ul>
+          <li>Contributed to a Knowledge and Evidence-Based Support (KEBS) tool for setting climate assembly agendas.</li>
+          <li>Used Python, machine learning and natural language processing (NLP) to organize and analyze information for decision-making.</li>
+          <li>Developed and organized ontologies to structure the system’s knowledge and evidence.</li>
+        </ul>
+      </article>
+    </section>
+    <section id="projects">
+      <h2>Selected projects</h2>
+      <article id="roundabout">
+        <div class="row">
+          <h3>Safety and operational improvement of a high-crash two-lane roundabout</h3>
+          <span class="when">2026</span>
+        </div>
+        <p class="place">Winning design proposal · ITE Great Lakes District Student Leadership Summit, Detroit, Michigan</p>
+        <ul>
+          <li>Evaluated crash history, traffic demand, pedestrian conditions and design alternatives. Proposed a turbo (spiral) roundabout to reduce lane-changing conflicts and improve lane discipline.</li>
+          <li>Examined pedestrian safety, signs, markings and life-cycle costs. The proposal’s 20-year benefit–cost analysis estimated a ratio of 1.12.</li>
+        </ul>
+      </article>
+      <article id="buriganga">
+        <div class="row">
+          <h3>Buriganga River channel restoration and integrated roadway and waterway development at Kamrangirchar</h3>
+          <span class="when">2023</span>
+        </div>
+        <p class="place">Undergraduate capstone project, BUET</p>
+        <ul>
+          <li>Developed a concept combining channel restoration and dredging with roadway improvements, bridge and jetty facilities, pedestrian walkways and riverbank protection.</li>
+          <li>Evaluated potential improvements to connectivity, navigation, roadway capacity and multimodal access.</li>
+        </ul>
+      </article>
+    </section>
+    <section id="skills">
+      <h2>Technical skills</h2>
+      <dl>
+        <dt>Transportation modeling and simulation</dt>
+        <dd>PTV Vissim, PTV Visum, PTV Vistro, HCS, HSS</dd>
+        <dt>Programming and data analysis</dt>
+        <dd>Python, C++, MATLAB, StataSE, Microsoft Excel</dd>
+        <dt>Transportation data</dt>
+        <dd>RITIS, Bluetooth traffic data, API-based traffic data, MVDS data, video-based traffic data</dd>
+        <dt>GIS and engineering software</dt>
+        <dd>ArcGIS Pro, AutoCAD, ETABS, SAP, Protégé</dd>
+      </dl>
+    </section>
+    <section class="compact" id="leadership">
+      <h2>Leadership and activities</h2>
+      <article>
+        <div class="row">
+          <h3>Vice Secretary, ITE Student Chapter</h3>
+          <span class="when">September 2025 to present</span>
+        </div>
+        <p class="place">Western Michigan University</p>
+      </article>
+      <article>
+        <div class="row">
+          <h3>Deputy secretary, internal affairs, ASCE Student Chapter</h3>
+          <span class="when">2022 – 2023</span>
+        </div>
+        <p class="place">BUET</p>
+      </article>
+      <article class="row">
+        <h3>Submission, ITE Safe System Approach Student Competition</h3>
+        <span class="when">2026 · Result pending</span>
+      </article>
+      <article class="row">
+        <h3>Finalist, ITE Safe System Approach Student Competition</h3>
+        <span class="when">2025</span>
+      </article>
+      <article class="row">
+        <h3>Attendee, Joint ITE International and Great Lakes District Annual Meeting and Exhibition</h3>
+        <span class="when">2026</span>
+      </article>
+      <article class="row">
+        <h3>CITI Program · Graduate College Responsible Conduct of Research</h3>
+        <span class="when">2025</span>
+      </article>
+    </section>
+    <section class="compact" id="awards">
+      <h2>Awards</h2>
+      <article>
+        <div class="row">
+          <h3>Winner, design competition</h3>
+          <span class="when">2026</span>
+        </div>
+        <p class="place">ITE Great Lakes District Student Leadership Summit, Detroit, Michigan</p>
+      </article>
+      <article>
+        <div class="row">
+          <h3>Finalist, Traffic Bowl</h3>
+          <span class="when">2026</span>
+        </div>
+        <p class="place">ITE Great Lakes District Student Leadership Summit</p>
+      </article>
+      <article>
+        <div class="row">
+          <h3>First runner-up, Mechanics Maestro</h3>
+          <span class="when">2018</span>
+        </div>
+        <p class="place">Eccentric Civil Engineering Festival, BUET</p>
+      </article>
+      <article>
+        <div class="row">
+          <h3>Board scholarship</h3>
+          <span class="when">2017</span>
+        </div>
+        <p class="place">Higher Secondary School Certificate</p>
+      </article>
+    </section>
+  </main>
+</div>
+<footer>
+  <div class="wrap">
+    <a href="index.html#overview"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7"/></svg>Back to overview</a>
+    <a href="#top">Back to top<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20V4m-7 7 7-7 7 7"/></svg></a>
+  </div>
+</footer>
+<script>
+(() => {
+  // All content and ordinary links remain available without JavaScript.
+  const nav = document.querySelector('#outline');
+  const toggle = document.querySelector('#sections');
+  const printButton = document.querySelector('#print');
+  const links = Array.from(nav.querySelectorAll('a'));
+  const sections = links.map(link => document.querySelector(link.hash));
+  const compact = matchMedia('(max-width: 940px)');
+  let selected, pending;
+  document.documentElement.classList.add('enhanced');
+  toggle.hidden = printButton.hidden = false;
+  printButton.addEventListener('click', () => window.print());
+  function mark() {
+    pending = false;
+    const atEnd = innerHeight + scrollY >= document.documentElement.scrollHeight - 3;
+    const offset = Math.max(110,innerHeight * .22);
+    let target = links[0];
+    sections.forEach((section,i) => {
+      if (atEnd || section.getBoundingClientRect().top <= offset) target = links[i];
+    });
+    if (target === selected) return;
+    if (selected) selected.removeAttribute('aria-current');
+    selected = target;
+    selected.setAttribute('aria-current','location');
+    if (!compact.matches) {
+      const a = nav.getBoundingClientRect(), b = selected.getBoundingClientRect();
+      if (b.top < a.top || b.bottom > a.bottom) nav.scrollTop += b.top - a.top - 24;
+    }
+  }
+  function handleScroll() {
+    if (!pending) { pending = true; requestAnimationFrame(mark); }
+  }
+  function openMenu(show) {
+    nav.classList.toggle('open',show);
+    toggle.setAttribute('aria-expanded',String(show));
+    if (show) {
+      selected.focus({preventScroll:true});
+      nav.scrollTop = selected.offsetTop - 48;
+    }
+  }
+  toggle.addEventListener('click', () => openMenu(!nav.classList.contains('open')));
+  document.addEventListener('click', event => {
+    if (!toggle.contains(event.target)) openMenu(false);
+  });
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && nav.classList.contains('open')) {
+      openMenu(false);
+      toggle.focus({preventScroll:true});
+    }
+  });
+  document.addEventListener('focusin', event => {
+    if (!nav.contains(event.target) && event.target !== toggle) openMenu(false);
+  });
+  window.addEventListener('scroll',handleScroll,{passive:true});
+  window.addEventListener('resize',() => { if (!compact.matches) openMenu(false); handleScroll(); });
+  mark();
+})();
+</script>
+</body>
+</html>

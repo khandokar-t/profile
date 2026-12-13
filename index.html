@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Transportation engineering research, education, professional experience, skills and publications.">
+<title>Khandokar Tanvir Rahman · Transportation Engineer</title>
+<link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+<link rel="stylesheet" href="profile.css">
+</head>
+<body>
+<script>
+/* Decide whether to show the introduction before any masthead is painted. */
+if(!location.hash)document.body.classList.add('intro');
+if(new URLSearchParams(location.search).get('night')==='1')document.body.classList.add('night');
+</script>
+<svg aria-hidden="true" style="position:absolute;width:0;height:0"><defs>
+<symbol id="up" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></symbol>
+<symbol id="down" viewBox="0 0 24 24"><path d="M12 3v18M4 13l8 8 8-8"/></symbol>
+<symbol id="cityIcon" viewBox="0 0 24 24"><path d="M2 21h20M4 21V8h6M10 21V3h9v18M14 8h1m-1 4h1m-1 4h1M7 12v1m0 3v1"/></symbol>
+<symbol id="focus" viewBox="0 0 24 24"><path d="M2 8V3h6m8 0h6v5M2 16v5h6m8 0h6v-5"/><circle cx="12" cy="12" r="4"/></symbol>
+<symbol id="moon" viewBox="0 0 24 24"><path d="M21 14.3A9.6 9.6 0 0 1 9.7 3 9.25 9.25 0 1 0 21 14.3Z"/></symbol>
+<symbol id="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.4"/><path d="M12 1v3m0 16v3M1 12h3m16 0h3M4 4l2 2m12 12 2 2M4 20l2-2M18 6l2-2"/></symbol>
+<symbol id="aerial" viewBox="0 0 24 24"><path d="M2 7l10-5 10 5-10 5ZM2 12l10 5 10-5M2 17l10 5 10-5"/></symbol>
+<symbol id="expand" viewBox="0 0 24 24"><path d="M3 10V3h7M3 3l6 6M21 14v7h-7m7 0-6-6M14 3h7v7m0-7-6 6M10 21H3v-7m0 7 6-6"/></symbol>
+<symbol id="close" viewBox="0 0 24 24"><path d="m5 5 14 14M19 5 5 19"/></symbol>
+<symbol id="pause" viewBox="0 0 24 24"><path stroke-width="3.6" d="M8 5v14M16 5v14"/></symbol>
+<symbol id="play" viewBox="0 0 24 24"><path d="M6 4 20 12 6 20Z" fill="currentColor"/></symbol>
+
+<symbol id="forward" viewBox="0 0 24 24"><path d="M3 12h18m-7-7 7 7-7 7"/></symbol>
+<symbol id="replayIcon" viewBox="0 0 24 24"><path d="M3.5 11a8.7 8.7 0 1 1 1.9 7M3.5 4v7h7"/></symbol>
+<symbol id="home" viewBox="0 0 24 24"><path d="m2 11 10-9 10 9M5 9v12h5v-7h4v7h5V9"/></symbol>
+<symbol id="campus" viewBox="0 0 24 24"><path d="m1.5 8 10.5-5 10.5 5-10.5 5Z M6 11v6q6 5 12 0v-6 M22 9v8"/></symbol>
+<symbol id="briefcase" viewBox="0 0 24 24"><rect x="2" y="6.5" width="20" height="14" rx="2"/><path d="M8 6V3h8v3M2 11l8 2.5h4l8-2.5M12 12.5v2"/></symbol>
+<symbol id="researchIcon" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6m-14-11v2m3-5v5m3-3v3"/></symbol>
+<symbol id="skills" viewBox="0 0 24 24"><path d="m6.5 6-5 6 5 6m11-12 5 6-5 6M14 3l-4 18"/></symbol>
+</defs></svg>
+<main>
+<div aria-hidden="true" class="safe"></div>
+<div id="paper" aria-hidden="true"></div>
+<canvas id="city" aria-label="Animated neighborhood with a signalized junction, a campus, a lab and a bus stop. Use the profile links below to visit each site."></canvas>
+<canvas id="effects" aria-hidden="true"></canvas>
+<div id="grain"></div><div class="fade"></div><div class="vignette"></div>
+<header>
+<button class="brand" data-go="0" aria-label="Home"><img class="emblem" src="assets/favicon.svg" alt=""><span class="full-name">Khandokar Tanvir Rahman</span><span class="monogram">KR</span></button>
+<button class="replay" id="replay" aria-label="Replay introduction" title="Replay introduction"><svg><use href="#replayIcon"/></svg></button>
+<a class="journey-link" href="journey.html"><span>Journey</span> <svg><use href="#forward"/></svg></a>
+<div id="headerLinks"></div>
+</header>
+<div id="roofLinks" aria-label="Map destinations"></div>
+<div id="frame" aria-hidden="true"></div>
+<section class="on" id="profile"></section>
+<section></section>
+<section></section>
+<section></section>
+<section></section>
+<section id="papersPanel"></section>
+<div id="note"></div>
+<aside id="totals" hidden aria-label="Simulated road users seen since tracking was enabled">
+ <div class="counterHead"><span><i></i>Tracking</span><b>Now</b><b>Seen</b></div>
+ <div class="counterLine" data-kind="car"><span>Vehicles</span><b>0</b><b>0</b></div>
+ <div class="counterLine" data-kind="bus"><span>Buses</span><b>0</b><b>0</b></div>
+ <div class="counterLine" data-kind="walk"><span>Pedestrians</span><b>0</b><b>0</b></div>
+ <div class="counterLine" data-kind="bike"><span>Cyclists</span><b>0</b><b>0</b></div>
+</aside>
+<div class="controls">
+<div class="view" role="group" aria-label="Camera"><button data-camera="0" aria-pressed="true"><svg><use href="#cityIcon"/></svg>City</button><button data-camera="1" aria-pressed="false"><svg><use href="#aerial"/></svg>Overhead</button></div>
+<button id="tracking" aria-label="Tracking" class="tool" aria-pressed="false"><svg><use href="#focus"/></svg><span class="track-label">Tracking</span><span class="switch"></span></button>
+<button class="tool" id="theme" aria-label="Night view" title="Night view"><svg><use href="#moon"/></svg></button>
+<button class="tool" id="stop" aria-label="Pause traffic" title="Pause traffic"><svg><use href="#pause"/></svg></button>
+<button class="tool" id="max" aria-label="Expand the city" title="Expand the city"><svg><use href="#expand"/></svg></button>
+<button id="restore" aria-label="Return to profile" hidden><svg><use href="#close"/></svg><span>Return to profile</span></button>
+</div>
+<nav aria-label="Profile">
+<i id="progress"></i>
+<button data-go="0"><svg><use href="#home"/></svg>Overview</button>
+<button data-go="1"><i>01</i><svg><use href="#campus"/></svg>Education</button>
+<button data-go="2"><i>02</i><svg><use href="#briefcase"/></svg>Experience</button>
+<button data-go="3"><i>03</i><svg><use href="#researchIcon"/></svg>Research</button>
+<button data-go="4"><i>04</i><svg><use href="#skills"/></svg>Skills</button>
+</nav>
+<div id="gate">
+ <div class="mast">
+ <div class="brandmark"><img class="emblem" src="assets/favicon.svg" alt=""></div>
+ <button class="mini" id="introTheme" aria-label="Night view" title="Night view"><svg><use href="#moon"/></svg></button>
+ <button class="mini" id="hold" aria-label="Pause traffic" title="Pause traffic"><svg><use href="#pause"/></svg></button>
+ <button id="skip" aria-label="Skip introduction" title="Skip introduction"><svg><use href="#forward"/></svg></button>
+ </div>
+ <div class="welcome">
+  <div class="guide">
+   <div class="name">Khandokar Tanvir Rahman</div>
+   <div class="job">Transportation Engineer</div>
+  </div>
+  <div class="hitArea" aria-hidden="true"></div>
+  <div class="entry">
+   <button id="enter"><span>Click or scroll to enter</span> <svg><use href="#forward"/></svg></button>
+  </div>
+ </div>
+</div>
+</main>
+<div id="space" aria-hidden="true"></div>
+<noscript>This interactive profile requires JavaScript. <a href="cv.html">Read the CV</a></noscript>
+<script src="content.js"></script>
+<script src="city.js"></script>
+<script src="profile.js"></script>
+</body>
+</html>

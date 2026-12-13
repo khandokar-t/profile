@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Journey</title>
+<link rel="icon" href="assets/favicon.svg">
+<link rel="stylesheet" href="journey.css">
+</head>
+<body>
+<svg width="0" height="0" aria-hidden="true" style="position:absolute"><defs>
+<symbol viewBox="0 0 24 24" id="arrow"><path d="M4 12h16m-7-7 7 7-7 7"/></symbol>
+<symbol viewBox="0 0 24 24" id="list"><path d="M9 5h12M9 12h12M9 19h12M3 5h.6M3 12h.6M3 19h.6"/></symbol>
+<symbol viewBox="0 0 24 24" id="pause"><path d="M8 5v14M16 5v14" stroke-width="3.3"/></symbol>
+<symbol viewBox="0 0 24 24" id="play"><path d="M7 4l13 8-13 8z" fill="currentColor"/></symbol>
+<symbol viewBox="0 0 24 24" id="replay"><path d="M4 10a8 8 0 1 1 1 7M4 4v6h6"/></symbol>
+<symbol viewBox="0 0 24 24" id="moon"><path d="M21 13A9 9 0 0 1 11 3a9.25 9.25 0 1 0 10 10Z"/></symbol>
+<symbol viewBox="0 0 24 24" id="sun"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></symbol>
+<symbol viewBox="0 0 24 24" id="copy"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M4 16V5q0-2 2-2h10"/></symbol>
+<symbol viewBox="0 0 24 24" id="exit"><path d="m5 5 14 14M5 19 19 5"/></symbol>
+<symbol viewBox="0 0 24 24" id="expandIcon"><path d="M4 10V4h6M14 4h6v6M20 14v6h-6M10 20H4v-6"/></symbol>
+<symbol viewBox="0 0 24 24" id="fitIcon"><path d="M4 9h5V4M15 4v5h5M20 15h-5v5M9 20v-5H4"/></symbol>
+</defs></svg>
+<header>
+ <a class="brand" href="index.html#overview"><img src="assets/favicon.svg" alt=""><span></span><strong aria-hidden="true">KR</strong></a>
+ <div class="bar">
+ <a href="index.html#overview"><svg class="reverse"><use href="#arrow"/></svg><span data-header="home"></span></a>
+ <button id="catalog" aria-haspopup="dialog"><svg><use href="#list"/></svg><span data-header="chapters"></span></button>
+ <a href="cv.html"><span data-header="cv"></span></a>
+ <a class="contact" href="#contact"><span data-header="contact"></span></a>
+ <button class="circle" id="theme" aria-label="Night view"><svg><use href="#moon"/></svg></button>
+ </div>
+</header>
+<main>
+ <article aria-live="polite" aria-atomic="true">
+  <div class="date"><span></span></div>
+  <h1 id="chapterTitle"></h1>
+  <div class="reading" role="region" aria-labelledby="chapterTitle">
+   <p class="intro"></p>
+   <div class="facts"></div>
+  </div>
+  <div class="actions"></div>
+ </article>
+ <figure>
+  <div class="scene"><canvas id="scene" width="900" height="680" role="img"></canvas>
+  </div>
+  <div class="tools"><div class="modes" role="group" aria-label="Scene views"></div>
+   <div class="playback"><button id="expandScene" class="circle" aria-label="Enlarge illustration" title="Enlarge illustration" aria-haspopup="dialog"><svg><use href="#expandIcon"/></svg></button>
+   <button id="again" class="circle" aria-label="Replay chapter" title="Replay chapter"><svg><use href="#replay"/></svg></button>
+   <button id="hold" class="circle" aria-label="Pause illustration"><svg><use href="#pause"/></svg></button></div>
+  </div>
+ </figure>
+</main>
+<footer>
+ <button id="prevChapter" class="circle" aria-label="Previous chapter"><svg class="reverse"><use href="#arrow"/></svg></button>
+ <nav aria-label="Journey timeline"></nav>
+ <button id="nextChapter" class="circle" aria-label="Next chapter"><svg><use href="#arrow"/></svg></button>
+</footer>
+<dialog aria-labelledby="jump"><div class="dialog-title"><h2 id="jump" data-header="journey"></h2><button class="circle" aria-label="Close chapters"><svg><use href="#exit"/></svg></button></div><div class="chapters"></div></dialog>
+<dialog id="fullScene" aria-labelledby="sceneHeading">
+ <div class="focus-head"><h2 id="sceneHeading"></h2><button id="closeScene" class="circle" aria-label="Close illustration"><svg><use href="#exit"/></svg></button></div>
+ <div class="pan" tabindex="0" aria-label="Scroll to explore the illustration"></div>
+</dialog>
+<script src="content.js"></script><script src="city.js"></script><script src="scenes/art.js"></script>
+<script src="scenes/stories.js"></script>
+<script src="scenes/workzone.js"></script>
+<script src="scenes/transport.js"></script>
+<script>window.moves={};window.journeyMoves={};window.options=Object.create(null);window.trialScenes=Object.create(null);window.storyArt=Object.create(null)</script>
+<script src="trials/crossing.js"></script>
+<script src="animations/dhaka.js"></script>
+<script src="animations/campus.js"></script>
+<script src="animations/rivers.js"></script>
+<script src="animations/traffic.js"></script>
+<script src="scenes/origin.js"></script>
+<script src="scenes/water.js"></script>
+<script src="scenes/fieldwork.js"></script>
+<script src="scenes/lessons.js"></script>
+<script src="transitions/motion.js"></script>
+<script src="transitions/wheel.js"></script>
+<script src="scenes/academic.js"></script>
+<script src="scenes/channel-moves.js"></script>
+<script src="scenes/field-motion.js"></script>
+<script src="scenes/safety.js"></script>
+<script src="scenes/journey-motion.js"></script>
+<script src="scenes/journey-strip.js"></script>
+<script src="journey-content.js"></script>
+<script src="journey-timing.js"></script>
+<script src="scenes/timing.js"></script>
+<script src="journey.js"></script>
+</body></html>
