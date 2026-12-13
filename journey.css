@@ -19,7 +19,7 @@ article{align-self:stretch;min-height:0;min-width:0;display:grid;grid-template-r
 .date{color:var(--accent);font-weight:600;gap:.7em;letter-spacing:.006em}
 
 h1,h2,p,figure{margin:0}
-h1{font-size:clamp(30px,min(3.6vw,6.15vh),94px);font-weight:700;line-height:1.02;letter-spacing:-.043em;margin:0 0 2.1dvh;text-wrap:balance}
+h1{font-size:clamp(26px,min(3.16vw,5.48dvh),66px);font-weight:700;line-height:1.09;letter-spacing:-.028em;margin:0 0 2.1dvh;text-wrap:balance}
 .reading{min-height:0;align-self:start;max-height:100%;overflow:auto;overscroll-behavior:contain;scrollbar-color:var(--accent) transparent;scrollbar-width:thin;
  padding:clamp(14px,1.45vw,36px);border:1px solid var(--line);border-radius:clamp(18px,1.6vw,36px);background:color-mix(in srgb,var(--surface) 84%,transparent)}
 .reading:not([tabindex]){overflow-y:hidden}
@@ -220,7 +220,7 @@ body.night nav .post.on text{fill:#14382a}
  #prevChapter{left:9px}#nextChapter{right:9px}
  dialog{max-width:none;width:min(92vw,760px);max-height:89dvh;padding:0 clamp(17px,4vw,32px) 18px;border-radius:20px;overscroll-behavior:contain}
  .dialog-title{position:sticky;top:0;margin:0;padding:12px 0;background:var(--surface);z-index:1}
- .dialog-title h2{font-size:1.62em}
+ .dialog-title h2{font-size:clamp(21px,min(4.7vw,3.2dvh),29px)}
  .chapters{gap:0 1.2em}
  .chapters a{min-height:46px;padding:.77em .5em;line-height:1.22}
  .chapters a span{width:4.5em}
@@ -299,7 +299,7 @@ body.night nav .post.on text{fill:#14382a}
  main{grid-template-columns:44% 54%;grid-template-rows:minmax(0,1fr);align-items:center;min-height:0}
  article{width:100%;padding:4px 0;grid-template-rows:auto auto minmax(114px,1fr) auto}
  .date{font-size:14px;line-height:1.17}
- h1{font-size:clamp(23px,3vw,32px);margin:6px 0 10px}
+ h1{font-size:clamp(21px,min(2.85vw,5.45dvh),29px);margin:6px 0 10px}
  .reading{padding:12px;overflow-y:auto;align-self:stretch}
  .reading:not([tabindex]){overflow-y:hidden}
  .stack .fact::before{left:-12px}
@@ -327,57 +327,62 @@ body.night nav .post.on text{fill:#14382a}
 }
 #fullScene[open]{display:grid;grid-template-rows:auto minmax(0,1fr) auto}
 .focus-head{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:8px 0}
-.focus-head h2{font-size:clamp(17px,3.86vw,26px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.focus-head h2{font-size:clamp(16px,min(2.25vw + 7px,3dvh),25px);line-height:1.15;text-wrap:balance;overflow-wrap:anywhere}
 .pan{display:flex;overflow:auto;overscroll-behavior:contain;margin-inline:calc(-1*var(--pad));scrollbar-width:thin}
 .pan canvas{flex:none;margin:auto}
 #fullScene .tools{margin:9px auto 12px;width:min(100%,960px)}
 #fullScene #expandScene{display:inline-flex}
 body:has(#fullScene[open]){overflow:hidden}
 
-/* Phone portrait. Keep the illustration unobstructed, with one row each
-   for view selection and actions. The book opens the full reading area. */
+/* Phones and upright tablets share one set of controls. Scale the image
+   against the available height so the chapter always has room below it. */
 .scenePicker,#readMode{display:none}
-@media(orientation:portrait) and (max-width:580px){
- body{height:100dvh;min-height:0;overflow:hidden;grid-template-rows:clamp(48px,6.1dvh,54px) minmax(0,1fr) clamp(72px,9.4dvh,84px)}
+@media(orientation:portrait){
+ body{
+  --chapter-gap:clamp(7px,.93dvh,12px);--inset:clamp(13px,2.5vw,23px);
+  --tool-font:clamp(14px,2.13vw,18px);
+  height:100dvh;min-height:0;overflow:hidden;
+  grid-template-rows:clamp(48px,6.1dvh,80px) minmax(0,1fr) clamp(72px,9.4dvh,108px)
+ }
  main,[data-chapter=contact] main{overflow-y:auto;grid-template-rows:max-content max-content max-content minmax(114px,1fr) max-content}
- .date{min-height:1.32em;line-height:1.23}
- h1{font-size:clamp(23px,6.67vw,30px);margin:2px 0 8px;line-height:1.05}
- figure,figure:has(.tools.split){width:100%;margin:0 0 7px}
- .scene{width:min(100%,40dvh);margin-inline:auto}
+ .date{min-height:1.32em;line-height:1.23;font-size:clamp(13px,1vw + 9px,18px)}
+ h1{font-size:clamp(20px,min(3.25vw + 10.75px,3.25dvh),43px);margin:.11em 0 .33em;line-height:1.11}
+ figure,figure:has(.tools.split){width:100%;margin:0 0 var(--chapter-gap)}
+ .scene{width:min(100%,clamp(40dvh,40dvh + (100vw - 560px)*.47,47dvh));margin-inline:auto}
  [data-chapter=contact] figure{width:min(82%,38dvh)}
  #fullScene[open]{grid-template-columns:minmax(0,1fr)}
- .tools{gap:6px;margin-top:6px;font-size:14px}
- .playback{gap:4px}
- .playback button{width:40px;height:40px}
+ .tools{gap:clamp(6px,1vw,12px);margin-top:clamp(6px,.85dvh,11px);font-size:var(--tool-font)}
+ .playback{gap:clamp(4px,.93vw,10px)}
+ .playback button{width:clamp(40px,6vw,50px);height:clamp(40px,6vw,50px)}
  .tools .modes{
   flex-wrap:nowrap;justify-content:flex-start;padding:2px;gap:1px;max-height:none;
   overflow:hidden;border-radius:30px
  }
- .tools .modes button,.tools .modes[data-count="5"] button{padding:3px 10px;min-height:38px;white-space:nowrap;max-width:none;font-size:14px}
+ .tools .modes button,.tools .modes[data-count="5"] button{padding:3px .78em;min-height:clamp(38px,5.3vw,46px);white-space:nowrap;max-width:none;font-size:inherit}
  .tools:not(:has(.modes button)) .playback{margin-inline:auto}
  .use-picker .modes{display:none}
  .use-picker .scenePicker{
-  flex:1;min-width:0;min-height:44px;position:relative;display:flex;align-items:center;
+  flex:1;min-width:0;min-height:clamp(44px,6.1vw,52px);position:relative;display:flex;align-items:center;
   padding:5px 11px 6px 15px;gap:7px;line-height:1.12;font-weight:700;cursor:pointer;
   color:var(--active);background:var(--accent);border-radius:24px;box-shadow:0 2px 6px var(--shade)
  }
  .scenePicker span{margin-right:auto;overflow-wrap:anywhere}
- .scenePicker small{white-space:nowrap;font-size:13px;font-variant-numeric:tabular-nums;opacity:.9}
+ .scenePicker small{white-space:nowrap;font-size:.92em;font-variant-numeric:tabular-nums;opacity:.9}
  .scenePicker svg{flex:none;width:17px;height:17px}
  .scenePicker i{position:absolute;bottom:4px;left:16px;right:16px;height:2px;border-radius:2px;background:currentColor;opacity:.7;transform:scaleX(var(--progress,0));transform-origin:left}
  .scenePicker select{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer;font-size:16px}
  .scenePicker:focus-within{outline:2px solid #d59230;outline-offset:2px}
  .modes button:focus-visible{outline-offset:-3px}
- .reading{max-height:none;align-self:stretch;overflow-y:auto;border-radius:16px;padding:11px 13px}
- .stack .fact::before{left:-13px}
- .facts{margin-top:11px}
- .fact{padding:10px 0}
- .actions{margin-top:7px;gap:6px;flex-wrap:nowrap;font-size:14px}
- .actions a,#readMode{padding:4px 11px;min-height:42px;line-height:1.13;gap:5px}
+ .reading{max-height:none;align-self:stretch;overflow-y:auto;border-radius:clamp(16px,2.4vw,22px);padding:clamp(11px,2.2vw,20px) var(--inset)}
+ .stack .fact::before{left:calc(-1 * var(--inset))}
+ .facts{margin-top:clamp(11px,1.32dvh,18px)}
+ .fact{padding:clamp(10px,1.16dvh,16px) 0}
+ .actions{margin-top:var(--chapter-gap);gap:clamp(6px,1.35vw,14px);flex-wrap:nowrap;font-size:var(--tool-font)}
+ .actions a,#readMode{padding:4px clamp(11px,2vw,19px);min-height:clamp(42px,6vw,50px);line-height:1.13;gap:.36em}
  .actions a{text-wrap:balance;overflow-wrap:break-word}
  .actions .primary{gap:5px}
  #readMode{display:inline-flex;margin-left:auto;flex:none}
- #readMode svg{width:19px;height:19px}
+ #readMode svg{width:1.32em;height:1.32em}
  .text-only figure{display:none}
  .text-only #readMode{color:var(--accent);background:var(--faint)}
  footer{padding-top:6px}
@@ -387,7 +392,8 @@ body:has(#fullScene[open]){overflow:hidden}
  h1{margin:1px 0 6px}
 }
 @media(orientation:portrait) and (max-width:365px){
- .actions a{padding-inline:7px}
+ .actions{font-size:13px;gap:4px}
+ .actions a{padding-inline:6px}
  #readMode{padding-inline:8px}
  #readMode svg{display:none}
  .use-picker .scenePicker{padding-inline:11px 6px;gap:4px}

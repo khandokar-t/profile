@@ -108,7 +108,7 @@ function artFor(ctx){
 const nav=$('nav'),dialog=$('dialog'),modes=$('.modes'),facts=$('.facts');
 const full=$('#fullScene'),pan=$('.pan'),tools=$('.tools'),expand=$('#expandScene');
 const compact=matchMedia('(max-width:1023px), (max-height:640px), (orientation:portrait)');
-const phone=matchMedia('(orientation:portrait) and (max-width:580px)');
+const portrait=matchMedia('(orientation:portrait)');
 const reduced=matchMedia('(prefers-reduced-motion:reduce)').matches;
 let index=-1,mode=0,current,chapter,t=0,paused=reduced,last=null,painted=false;
 
@@ -213,7 +213,7 @@ function findMove(c,i,j){
 function restart(){
  paused=false;playback();sceneClock=0;phase(0,true)
 }
-// Keep short choices directly tappable. Long rows use the phone's
+// Keep short choices directly tappable. Longer sets use the device's
 // native menu, with the current selection and total visible outside it.
 const picker=$('.scenePicker'),sceneSelect=picker.querySelector('select');
 const hasMenuState=CSS.supports('selector(select:open)');
@@ -424,8 +424,8 @@ window.addEventListener('wheel',e=>{
 function fitControls(){
  const row=$('.tools');
  row.classList.remove('tight','split','use-picker');
- if(phone.matches){
-  if(modes.scrollWidth>modes.clientWidth+1)row.classList.add('use-picker');
+ if(portrait.matches){
+  if(modes.children.length>2||modes.scrollWidth>modes.clientWidth+1)row.classList.add('use-picker');
   return
  }
  if(modes.scrollWidth>modes.clientWidth+1)row.classList.add('tight');
@@ -433,7 +433,7 @@ function fitControls(){
  if(!full.open)$('figure').style.setProperty('--tools-height',row.offsetHeight+'px')
 }
 function resize(){
- if(!phone.matches&&document.body.classList.contains('text-only'))readingMode(false);
+ if(!portrait.matches&&document.body.classList.contains('text-only'))readingMode(false);
  fitControls();fitReading();if(full.open)fitCanvas();
  const w=Math.max(900,Math.min(1620,Math.round(canvas.clientWidth*devicePixelRatio*1.24)));
  if(canvas.width!==w){canvas.width=w;canvas.height=Math.round(w*680/900)}
