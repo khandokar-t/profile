@@ -503,8 +503,10 @@ function box(x,y,z,w,d,h,top,south,east){
 }
 function shadow(x,y,w,d,h){
  let visible=reveal(x,y);if(visible<.01)return;
+ let [px,py]=P(x,y);
+ if(px< -13*u||px>W+13*u||py< -12*u||py>bottom+12*u)return;
  let r=x+w/2,l=x-w/2,f=y+d/2,b=y-d/2,dx=h*.52,dy=-h*.16;
- c.save();cropShadows();c.globalAlpha=visible;poly([[l,b],[l+dx,b+dy],[r+dx,b+dy],[r+dx,f+dy],[r,f],[l,f]],night?'#0615225e':'#19373f25');c.restore()
+ c.save();c.globalAlpha=visible;poly([[l,b],[l+dx,b+dy],[r+dx,b+dy],[r+dx,f+dy],[r,f],[l,f]],night?'#0615225e':'#19373f25');c.restore()
 }
 function orb(x,y,z,r,hi,mid,lo,ry=1){
  let [px,py]=P(x,y,z),g=c.createRadialGradient(px-r*u*.41,py-r*u*.59,.05,px,py,r*u*1.13);
@@ -527,10 +529,10 @@ function label(txt,x,y,z,size,col,side=0){
 let surfaceCache={},crowns=[],randN=7;
 function rand(){randN=(randN*16807)%2147483647;return randN/2147483647}
 function clipBoard(){c.beginPath();c.rect(-200,-200,W+400,H+400);c.clip()}
-function makeBase(dusk,wide=false){
+function makeBase(dusk,wide=false,compact=false){
  let img=typeof document==='undefined'?new OffscreenCanvas(1,1):document.createElement('canvas'),g=img.getContext('2d',{willReadFrequently:true});
  const span=144,side=wide?span:48;
- img.width=img.height=wide?2880:2736;randN=62901;
+ img.width=img.height=compact?(wide?1440:1728):(wide?2304:2736);randN=62901;
  const scale=img.width/(side*2);g.translate(img.width/2,img.width/2);g.scale(scale,scale);
  const shade=(day,dark)=>dusk?dark:day;
  const asphalt=shade('#565e60','#2b3741'),walk=shade('#c9c7b8','#505e64'),edge=shade('#e6dfc2','#708087'),grass=shade('#779359','#244741'),lime=shade('#d5a84b','#cc9a42'),paint=shade('#efeee1','#bec6be'),amber=shade('#f3cb72','#d8a950');
@@ -622,59 +624,85 @@ function makeBase(dusk,wide=false){
 }
 // Generate the street textures and branch sprites away from the greeting.
 // A Blob keeps the preview usable directly from disk, including offline.
-function textureWorker(){
+function textureWorker(firstNight,compact){
  function pack(night){
   const bundle=[],take=canvas=>{
    const bitmap=canvas.transferToImageBitmap();
    bundle.push(bitmap);return bitmap
   };
-  const first=take(makeBase(night)),outer=take(makeBase(night,true));
+  const first=take(makeBase(night,false,compact)),outer=take(makeBase(night,true,compact));
   const trees=makeFoliage(night).map(s=>({
-    crown:take(s.crown),shade:take(s.shade),fans:s.fans.map(take),shadowFans:s.shadowFans.map(take)
+    crown:take(s.crown),fans:s.fans.map(take),
+    // A transferred canvas is empty. Both palettes share the original shadows.
+    ...(night===firstNight?{shade:take(s.shade),shadowFans:s.shadowFans.map(take)}:{})
   }));
   postMessage({style:Number(night),first,outer,trees},bundle)
  }
- pack(false);pack(true)
+ onmessage=()=>pack(!firstNight);
+ pack(firstNight)
 }
-function prepare(){
+const compact=Math.min(innerWidth,innerHeight)<640;
+let askPalette=()=>{};
+function prepare(startNight=false){
  return new Promise(resolve=>{
   if(typeof Worker==='undefined'||!globalThis.OffscreenCanvas||
      !OffscreenCanvas.prototype.transferToImageBitmap){resolve();return}
-  let worker,url,timer;
+  let worker,url,timer,later,requested=false,deliver;
+  const alternate=new Promise(done=>{deliver=done});
   const close=()=>{
-    clearTimeout(timer);
+    clearTimeout(timer);clearTimeout(later);askPalette=()=>{};
     if(worker)worker.terminate();
     if(url)URL.revokeObjectURL(url);
-    resolve()
+    deliver();resolve()
   };
   try{
    const code=['"use strict"; const pi=Math.PI;let randN=7;',rand.toString(),
-               makeBase.toString(),makeFoliage.toString(),textureWorker.toString(),'textureWorker();'];
+               makeBase.toString(),makeFoliage.toString(),textureWorker.toString(),
+               'textureWorker('+startNight+','+compact+');'];
    url=URL.createObjectURL(new Blob([code.join('\n')],{type:'text/javascript'}));
    worker=new Worker(url);
    worker.onerror=close;
-   // A browser without worker canvas support can still use the inline renderer.
-   timer=setTimeout(close,5000);
+   timer=setTimeout(close,6500);
+   askPalette=()=>{
+    if(requested)return alternate;
+    requested=true;clearTimeout(timer);timer=setTimeout(close,6500);worker.postMessage('palette');return alternate
+   };
    worker.onmessage=e=>{
     const {style,first,outer,trees}=e.data;
     if(!surfaceCache[style]){
+     if(!!style!==startNight)trees.forEach((tree,i)=>{
+      const original=crowns[+startNight][i];
+      tree.shade=original.shade;tree.shadowFans=original.shadowFans
+     });
      surfaceCache[style]=first;surfaceCache[style+2]=outer;crowns[style]=trees
     }
-    resolve();if(style===1)close()
+    if(!!style!==startNight){close();return}
+    resolve();
+    // Leave the first reveal clear of a second large transfer.
+    if(!requested){
+     clearTimeout(timer);
+     const defer=()=>{if(moving)later=setTimeout(defer,320);else askPalette()};
+     later=setTimeout(defer,2800)
+    }
    }
   }catch{close()}
  })
 }
 function ground(){
  let style=Number(night);
- if(!surfaceCache[style])surfaceCache[style]=makeBase(night);
+ if(!surfaceCache[style])surfaceCache[style]=makeBase(night,false,compact);
  if(!crowns[style])crowns[style]=makeFoliage(night);
- if(!surfaceCache[style+2])surfaceCache[style+2]=makeBase(night,true);
+ if(!surfaceCache[style+2])surfaceCache[style+2]=makeBase(night,true,compact);
  onPlane(0,0,0,1,0,0,1,0,()=>{
-  c.fillStyle=paint('#63834f','#25413c');c.fillRect(-150,-150,300,300);
-  // The same world-space curb positions and lane markings continue past the detailed inner tile.
-  c.drawImage(surfaceCache[style+2],-144,-144,288,288);
-  c.drawImage(surfaceCache[style],-48,-48,96,96)
+  // Restrict texture sampling to the opening slab. The central tile
+  // and the outer streets share exactly the same world coordinates.
+  const width=transition?transition.width:144;
+  function tile(image,span){
+   const r=Math.min(width,span),cut=image.width*.5*(1-r/span);
+   c.drawImage(image,cut,cut,image.width-2*cut,image.height-2*cut,-r,-r,2*r,2*r)
+  }
+  if(width>48)tile(surfaceCache[style+2],144);
+  tile(surfaceCache[style],48)
  });
 }
 function cropShadows(){
@@ -691,7 +719,7 @@ const windPool=[],windGround=document.createElement('canvas');
 function breezeSprites(s,x,y,xx,yy,w,ratio,shade){
  const target=shade?s.shade:s.crown,wide=shade?w*1.16:w,tall=shade?w*1.12*ratio:w;
  const power=clamp((w/dpr-23)/36);
- if(!windAvailable||power<.001){
+ if(!windAvailable||moving||power<.001){
   c.drawImage(target,xx-wide*.5,yy-tall*.5,wide,tall);return
  }
  // Local gusts travel diagonally along the street. Branches nearer the
@@ -700,6 +728,12 @@ function breezeSprites(s,x,y,xx,yy,w,ratio,shade){
  const gust=.81+.19*sin(.517*breezeTime-.54*phase);
  const amp=power*gust*w*(shade?.030:.024),fork=tree*1.48;
  const swaying=shade?s.shadowFans:s.fans;
+ if(w/dpr<57){
+   // At this scale the three branches travel less than one pixel.
+   // Keep the whole crown and its shadow swaying together.
+   c.drawImage(target,xx-wide*.5+sin(q)*amp*.64,yy-tall*.5+cos(q)*amp*.22,wide,tall);
+   return
+ }
  if(!shade){
    // Smaller inner leaves close the gaps between independently moving boughs.
    c.drawImage(target,xx-wide*.472,yy-tall*.472,wide*.944,tall*.944)
@@ -715,7 +749,7 @@ function breezeSprites(s,x,y,xx,yy,w,ratio,shade){
 // camera. Composite those small stamps in their original depth order on
 // either side of vehicles, avoiding a full scenery redraw as leaves move.
 function windStamp(fn,x,y,part,stack){
- if(part===1){stack.push(fn);return}
+ if(part===1||part===4){stack.push(fn);return}
  const p=P(x,y);
  let extent=part===2?[2.1,6.5,2.25]:part===3?[3.09,3.49,3.09]:[7.5,13.7,7.5];
  let l=Math.max(0,Math.floor(p[0]-extent[0]*u)-2),t=Math.max(0,Math.floor(p[1]-extent[1]*u)-2);
@@ -741,6 +775,7 @@ function settledWind(){
  c=original;windActive=true
 }
 function windLayer(i,image){
+ if(flightLayers){for(const paint of flightLayers[i])paint();return}
  if(!windActive){c.drawImage(image,0,0);return}
  if(i===0){
   c.drawImage(windGround,0,0);c.save();cropShadows();for(const f of windShade)f();c.restore()
@@ -752,16 +787,16 @@ function treeShade(x,y,h,type=0){
  let r=h*(type===2?.351:.439),s=crowns[Number(night)][type%5];
  let [xx,yy]=P(x+h*.52,y+h*.1,.02);
  let w=r*u*2.61;
- if(xx<-w||xx>W+w||yy<-w||yy>H+w)return;
- c.save();cropShadows();c.globalAlpha=alpha;
- if(windCapture)windShade.push(()=>breezeSprites(s,x,y,xx,yy+w*.022*V,w,V,true));else breezeSprites(s,x,y,xx,yy+w*.022*V,w,V,true);
+ if(xx<-.68*w||xx>W+.68*w||yy<-.68*w||yy>bottom+.68*w)return;
+ c.save();c.globalAlpha=alpha;
+ if(windCapture&&windAvailable&&w/dpr>23)windShade.push(()=>breezeSprites(s,x,y,xx,yy+w*.022*V,w,V,true));else breezeSprites(s,x,y,xx,yy+w*.022*V,w,V,true);
  oval(x,y,.04,r*.33,r*.26*V,'#0c302d42');c.restore()
 }
 function tree(x,y,h,type=0){
  let r=h*(type===2?.351:.439),s=crowns[Number(night)][type%5];
  let [px,py]=P(x,y,h*.715);
  let w=r*u*2.61;
- if(px<-w*.5||px>W+w*.5||py<-w*.5||py>H+w*.5)return;
+ if(px<-w*.5||px>W+w*.5||py<-w*.5||py>bottom+w*.5)return;
  if(Z>.0001){
   line([[x,y,.04],[x-.03,y,h*.65]],night?'#111f2c':'#574633',.238);
   line([[x,y,h*.19],[x+.43,y,h*.47]],'#483d2f',.143)
@@ -1569,23 +1604,29 @@ function districtRoof(x,y,variant){
   }
  }
 }
-// Reuse rendered distant blocks during a pan or repeated neighborhood view.
+// Distant blocks use the same projection as the lots beneath them. During a
+// flight reuse their textures over small pitch changes and scale continuously
+// about each lot centre. Landmarks always retain their precise 3D geometry.
 const blockCache=[];
 function drawBlock(x,y,kind){
  const draw=kind<4?districtRoof:cityPark;
- if(u>31){draw(x,y,kind%4);return}
- const id=[S,V,night,u].join('|'),[px,py]=P(x,y);
+ if(u>31&&!moving){draw(x,y,kind%4);return}
+ const [px,py]=P(x,y);
  let tile=blockCache[kind];
  if(!tile)tile=blockCache[kind]=document.createElement('canvas');
- let offset=Math.ceil(7*u),lift=Math.ceil(13*u);
- if(tile.shot!==id){
-  const prev=c,bx=cx,by=cy;
+ const scale=moving?Math.min(29,Math.ceil(u/9)*9):u;
+ if(tile.dark!==night||!tile.scale||(!moving&&(tile.s!==S||tile.v!==V||tile.scale!==u))||
+    (moving&&(abs(tile.s-S)>.037||abs(tile.v-V)>.033||tile.scale<scale*.68||tile.scale>scale*2))){
+  const prev=c,bx=cx,by=cy,size=u;
+  const offset=Math.ceil(7*scale),lift=Math.ceil(13*scale);
   if(tile.width!==2*offset||tile.height!==offset+lift){tile.width=2*offset;tile.height=offset+lift}
   c=tile.getContext('2d');c.clearRect(0,0,tile.width,tile.height);
-  c.lineJoin=c.lineCap='round';cx=offset;cy=lift;draw(0,0,kind%4);
-  c=prev;cx=bx;cy=by;tile.shot=id
+  c.lineJoin=c.lineCap='round';cx=offset;cy=lift;u=scale;draw(0,0,kind%4);
+  c=prev;cx=bx;cy=by;u=size;
+  tile.dark=night;tile.scale=scale;tile.s=S;tile.v=V;tile.lift=lift
  }
- c.drawImage(tile,px-offset,py-lift)
+ const k=u/tile.scale;
+ c.drawImage(tile,px-tile.width*k*.5,py-tile.lift*k,tile.width*k,tile.height*k)
 }
 // Beyond the terminal, a fairground wheel and a little water garden.
 // The wind compositor also handles small moving objects in scenery depth.
@@ -1748,15 +1789,19 @@ function fountain(x,y){
  if(night)glow(x,y,height-.36,1.47,'#55e6ffad','#59caff00')
 }
 function scenery(){
+ c.save();cropShadows();
  let list=[];
  function add(x,y,f,d=0,part=0){
   let [px,py]=P(x,y);
-  if(px<-10*u||px>W+10*u||py<-8*u||py>H+17*u)return;
+  const radius=part===2?2.2:part===3?4:part===4?7:9.8;
+  if(px< -radius*u||px>W+radius*u||py< -radius*u||py>bottom+(part===2?7:part===3?5:15)*u)return;
   // One consistent paint order for the static neighborhood, since all
   // views look into the same quadrant. Leaves no longer jump over roofs mid-tilt.
   const visible=reveal(x,y);
   if(visible<=.001)return;
-  const draw=visible>.999?f:()=>paintSubject(f,x,y,visible);
+  const draw=visible>.999?f:part===1||part===4?()=>{
+   c.save();c.translate(0,1.95*u*(1-visible));c.globalAlpha=visible;f();c.restore()
+  }:()=>paintSubject(f,x,y,visible);
   list.push([x*.5+y+d,draw,(x>0?1:0)+(y>0?1:0),x,y,part]);
  }
  // Surround the four primary sites with leafy blocks and additional rooflines.
@@ -1814,15 +1859,17 @@ function scenery(){
  for(let s of [-1,1])for(let k of [-1,1]){
   for(let i=0;i<12;i++)for(let j=0;j<12;j++){
    if(i<2&&j<2)continue;
-   let x=s*mid(i),y=k*mid(j),seed=n=>hash((i+1)*s,(j+1)*k,n);
+   let x=s*mid(i),y=k*mid(j);
+   if(transition&&Math.max(abs(x),abs(y))>transition.width+6)continue;
+   let seed=n=>hash((i+1)*s,(j+1)*k,n);
    // Avoid identical adjacent rooftops and consecutive water features.
    const code=(i+2*j+(s===1?1:0)+(k===1?2:0)+Math.floor(seed(8)*2)*2)%4;
    const garden=s>0&&k>0&&i===0&&j===2;
    let plaza=garden||i+j>2&&(i+j)%2===1&&seed(5)<.48;
    let [px,py]=P(x,y);
-   if(px<-13*u||px>W+13*u||py<-12*u||py>H+21*u)continue;
+   if(px<-13*u||px>W+13*u||py<-12*u||py>bottom+21*u)continue;
    if(!plaza)shadow(x,y,7,6.3,[4.8,6.1,5.7,6.5][code]);
-   add(x,y,()=>drawBlock(x,y,garden?6:code+(plaza?4:0)));
+   add(x,y,()=>drawBlock(x,y,garden?6:code+(plaza?4:0)),0,4);
    for(let a=0;a<(plaza?3:2);a++){
     let tx=x+(a===1?4.18:-4.13)*s,ty=y+(a===2?-4:3.85)*k;
     if((i===0||j===0)&&Math.max(i,j)<4)continue;
@@ -1830,7 +1877,7 @@ function scenery(){
     treeShade(tx,ty,h,variant);add(tx,ty,()=>tree(tx,ty,h,variant),0,1)
    }
   }
-  for(let j=57;j<140;j+=4.36){
+  for(let j=57;j<140&&(!transition||j<=transition.width+2);j+=4.36){
    let h=4.36+hash(s*~~j,k*11,18)*2.25;
    treeShade(s*j,k*11.7,h,1);treeShade(s*11.66,k*j,h+.23,4);add(s*j,k*11.7,()=>tree(s*j,k*11.7,h,1),0,1);
    add(s*11.66,k*j,()=>tree(s*11.66,k*j,h+.23,4),0,1)
@@ -1854,9 +1901,14 @@ function scenery(){
  // A quieter corner with a circular reflecting pool, seats and a small garden.
  add(16.66,26.78,()=>waterGarden(16.66,26.78));
  add(16.66,26.78,()=>fountain(16.66,26.78),.001,1);
+ c.restore();
  list.sort((a,b)=>a[0]-b[0]);
  if(windCapture){compileWind(list);return}
  if(transition)featherBlock();
+ if(flightLayers){
+  for(const item of list)flightLayers[item[2]].push(item[1]);
+  return
+ }
  for(let [z,fn,zone] of list)if(zone===0)fn();
  c=middle.getContext('2d');c.clearRect(0,0,W,H);c.lineJoin='round';c.lineCap='round';
  for(let [z,fn,zone] of list)if(zone===1)fn();
@@ -1864,6 +1916,32 @@ function scenery(){
  for(let [z,fn,zone] of list)if(zone===2)fn();
 }
 
+// Straight-running vehicles only change appearance when their lamps change.
+// Reuse these small drawings between turns. Bound both memory and the amount
+// of new artwork we cache per frame. Each bus, brake light and turn signal
+// remains tied to its live simulation state.
+const fleet=new Map();
+let fleetView='',fleetPixels=0,fleetBudget=0;
+function vehicle(v){
+ if(moving||v.turning||u>39){car(v);return}
+ const id=[v.kind,v.color,v.a,v.scale,v.id%2,v.brake,v.blink?v.blinkSide:0].join('/');
+ let stamp=fleet.get(id);
+ const [px,py]=P(v.x,v.y);
+ if(!stamp){
+  if(!fleetBudget){car(v);return}
+  const b=v.kind==='bus',span=(b?4.2:2.3)+(night?4.42:.66);
+  const extent=Math.ceil(Math.hypot(span,night?2.1:1.54)*u)+2;
+  const top=extent+Math.ceil((b?2.8:2.1)*Z*u);
+  const w=extent*2,h=top+extent;
+  if(w*h+fleetPixels>2300000){car(v);return}
+  stamp=document.createElement('canvas');
+  stamp.width=w;stamp.height=h;
+  const dst=c;c=stamp.getContext('2d');
+  c.lineCap=c.lineJoin='round';c.translate(extent-px,top-py);car(v);c=dst;
+  fleet.set(id,stamp);fleetPixels+=w*h;fleetBudget--
+ }
+ c.drawImage(stamp,px-stamp.width*.5,py-stamp.height+stamp.width*.5)
+}
 function car(v){
  const {x,y,a,color,kind}=v,l=cos(a),m=sin(a),k=v.scale;
  const bus=kind==='bus',suv=kind==='suv',L=(bus?4.2:suv?2.3:2.075)*k,B=(bus?1.2:suv?1:.95)*k;
@@ -2012,7 +2090,10 @@ function signal(i,state,post=false){
 }
 
 function resize(w,h){
- dpr=Math.min(1.5,window.devicePixelRatio||1);W=Math.round(w*dpr);H=Math.round(h*dpr);
+ const ratio=Math.min(1.5,window.devicePixelRatio||1);
+ if(dpr===ratio&&W===Math.round(w*ratio)&&H===Math.round(h*ratio))return;
+ dpr=ratio;W=Math.round(w*dpr);H=Math.round(h*dpr);
+ maskKey='';
  for(let el of [canvas,back,front,middle]){el.width=W;el.height=H}cache='';
 }
 const history=new Map();
@@ -2051,7 +2132,7 @@ function paintSubject(fn,x,y,k,vehicle=false){
  const dst=c;c=brush;c.save();c.clearRect(0,0,w,h);c.translate(-left,-up);c.lineJoin=c.lineCap='round';fn();c.restore();c=dst;
  c.save();c.globalAlpha*=k;c.drawImage(layer,0,0,w,h,left,up+(vehicle?0:1.95*u*(1-k)),w,h);c.restore()
 }
-let transition=null;
+let transition=null,moving=false,bottom=0,flightLayers=null;
 const ramp=(x,low,high)=>{const f=clamp((x-low)/(high-low));return f*f*(3-2*f)};
 function reveal(x,y){
  if(!transition)return 1;
@@ -2063,21 +2144,26 @@ function reveal(x,y){
 function plot(points){
  c.beginPath();points.forEach(([x,y],i)=>{const q=P(x,y);if(i)c.lineTo(...q);else c.moveTo(...q)});c.closePath()
 }
-// Preserve the exact positions of the curb ramps and zebra stripes as the arms extend.
+// Paint the ground directly from its world rectangle. Clipping a changing
+// screen-sized path and reblurring its shadow on every frame is costly.
 function deck(){
- let {p}=transition;
- const width=transition.width;
+ const {p,width}=transition;
  const pts=[[-width,-width],[width,-width],[width,width],[-width,width]];
  let h=1.66*(1-ramp(p,.02,.211));
  if(h>0){
   c.save();
   let k=1-ramp(p,.03,.187);
+  // A stack of translucent outlines preserves the soft contact shadow
+  // under the rising model without a dynamic full-canvas blur.
+  if(k>0)onPlane(.23,(h+.49)/V,0,1,0,0,1,0,()=>{
+   c.fillStyle='#153a31';
+   for(let i=12;i>=0;i--){
+    const spread=i*.19;
+    c.globalAlpha=k*(.012+.054*(1-i/12));
+    c.fillRect(-width-spread,-width-spread,2*(width+spread),2*(width+spread))
+   }
+  });
   c.globalAlpha=k;
-  // Two diffuse contact shadows beneath the model.
-  for(let radius of [.63,1.86]){
-   c.save();c.translate(u*.23,u*(h+radius*.19));c.shadowColor=radius<1?'#1437226b':'#153f3c54';c.shadowBlur=u*radius;
-   c.shadowOffsetY=.35*u;c.fillStyle='#809287';plot(pts);c.fill();c.restore()
-  }
   for(let i=0;i<pts.length;i++){
    let a=pts[i],b=pts[(i+1)%pts.length];
    const dx=b[0]-a[0],dy=b[1]-a[1];if(dy*S-dx*C<.0001)continue;
@@ -2089,26 +2175,34 @@ function deck(){
   }
   c.restore()
  }
- c.save();plot(pts);c.clip();ground();c.restore();
+ ground()
 }
-// Fade the ground and its shadows as one surface before drawing the buildings.
+// Reuse one strip of transparency along the four widening edges.
+// Corners receive both falloffs just as they do on the paper model.
+const edgeFade=document.createElement('canvas');
+edgeFade.width=256;edgeFade.height=2;
+{
+ const brush=edgeFade.getContext('2d'),fade=brush.createLinearGradient(0,0,256,0);
+ for(let t of [0,.24,.52,.78,1])fade.addColorStop(t,'rgba(0,0,0,'+(1-ramp(t,0,1))+')');
+ brush.fillStyle=fade;brush.fillRect(0,0,256,2)
+}
 function featherBlock(){
  const {width,p,feather}=transition;
- if(feather>.01&&p<.90)onPlane(0,0,0,1,0,0,1,0,()=>{
+ // The first stationary frame also draws a very faint one-unit rim.
+ // It primes the mask before the moving edges first become visible.
+ if((feather<=.01&&p!==0)||p>=.90)return;
+ onPlane(0,0,0,1,0,0,1,0,()=>{
   c.globalCompositeOperation='destination-out';
-  c.globalAlpha=ramp(p,.044,.192);
-  for(let axis=0;axis<2;axis++){
-   const gradient=axis?c.createLinearGradient(0,-width,0,width):c.createLinearGradient(-width,0,width,0);
-   const end=feather/(2*width);
-   for(let s of [0,.24,.52,.78,1]){
-    const color='rgba(0,0,0,'+(1-ramp(s,0,1))+')';
-    gradient.addColorStop(s*end,color);gradient.addColorStop(1-s*end,color)
-   }
-   c.fillStyle=gradient;c.fillRect(-200,-200,400,400)
+  c.globalAlpha=p===0?.008:ramp(p,.044,.192);
+  for(let i=0;i<4;i++){
+   c.drawImage(edgeFade,-width-.13,-width-.25,(p===0?1:feather)+.13,2*width+.5);
+   c.rotate(pi/2)
   }
  })
 }
 function draw(state,cam,style,paths,t,motion=null){
+ moving=!!cam.moving;
+ bottom=Math.min(H,Math.ceil(H*(cam.clip||1)));
  transition=motion;
  night=style==='night';plan=false;mode=style;
  let a=cam.a;C=cos(a);S=sin(a);V=cam.v;Z=Math.sqrt(Math.max(0,1-V*V));
@@ -2119,26 +2213,40 @@ function draw(state,cam,style,paths,t,motion=null){
  }
  cx=W*cam.dx-(C*cam.x-S*cam.y)*u;cy=H*cam.dy+u*(-(S*cam.x+C*cam.y)*V);
  let slab=!!motion;
- let key=[style,C,S,V,u,cx,cy,signFor(1),signFor(2),signFor(3),signFor(4),slab?motion.p:''].join('/');
+ let key=[style,bottom,C,S,V,u,cx,cy,signFor(1),signFor(2),signFor(3),signFor(4),slab?motion.p:''].join('/');
  if(slab){
   motion.width=22.15+111.85*Math.pow(ramp(motion.p,.038,.853),1.34);
   motion.feather=Math.min(19,(motion.width-22.15)*.91)
  }
  breezeTime=t;windAvailable=!calm.matches;
- if(key!==cache){
+ // A moving camera cannot reuse screen-sized layers. Paint the three
+ // depth groups directly, in order around the live traffic. Tracking
+ // still gets its exact near/far occlusion masks when enabled.
+ flightLayers=moving&&!paths?[[],[],[]]:null;
+ if(flightLayers){
+  cache='';windActive=false;windStart=t;
+  c=ctx;c.clearRect(0,0,W,H);c.lineJoin=c.lineCap='round';
+  if(slab)deck();else ground();
+  scenery()
+ }else if(key!==cache){
   windActive=false;windStart=t;
   c=back.getContext('2d');c.clearRect(0,0,W,H);c.lineJoin='round';c.lineCap='round';if(slab)deck();else ground();scenery();cache=key;
  }
- if(!windActive&&windAvailable&&t-windStart>.19)settledWind();
+ if(!moving&&!windActive&&windAvailable&&t-windStart>.19)settledWind();
  if(!windAvailable)windActive=false;
- c=ctx;c.clearRect(0,0,W,H);c.lineJoin='round';c.lineCap='round';
+ if(!flightLayers){c=ctx;c.clearRect(0,0,W,H);c.lineJoin=c.lineCap='round'}
  windLayer(0,back);trails(state,t,paths);
  if(paths)updateMask(key);
+ if(fleetView!==key&&fleet.size){
+  for(const entry of fleet.values()){entry.width=entry.height=1}
+  fleet.clear();fleetPixels=0
+ }
+ fleetView=key;fleetBudget=2;
  const things=[];let objs=[];
  const proj=(x,y,z=0)=>P(x,y,z).map(q=>q/dpr);
  for(let v of [...state.cars,...state.people]){
   let veh=v.kind!=='bike'&&v.kind!=='walk',pt=proj(v.x,v.y,veh?1:.78);
-  if(pt[0]<-u*7||pt[0]>W/dpr+u*7||pt[1]<-u*7||pt[1]>H/dpr+u*7)continue;
+  if(pt[0]<-u*7||pt[0]>W/dpr+u*7||pt[1]<-u*7||pt[1]>bottom/dpr+u*7)continue;
   let L=v.kind==='bus'?8.4:v.kind==='suv'?4.6:v.kind==='bike'?1.94:veh?4.16:.73;
   // Keep a long vehicle behind the near canopy until the tail clears it.
   const behind=v.x-abs(cos(v.a))*L/2< -9.65||v.y-abs(sin(v.a))*L/2< -9.65;
@@ -2148,7 +2256,7 @@ function draw(state,cam,style,paths,t,motion=null){
    opacity=1-ramp(d,motion.width-Math.max(1.48,motion.feather),motion.width)
   }
   if(opacity<.001)continue;
-  things.push([v.x*S+v.y*C,()=>paintSubject(()=>veh?car(v):walker(v),v.x,v.y,opacity,true),behind]);
+  things.push([v.x*S+v.y*C,()=>paintSubject(()=>veh?vehicle(v):walker(v),v.x,v.y,opacity,true),behind]);
   let b=v.kind==='bus'?2.44:veh?1.92:.58;
   let z=v.kind==='bus'?2.62:1.76;
   let rx=abs(cos(a+v.a)),ry=abs(sin(a+v.a));
@@ -2188,7 +2296,7 @@ function draw(state,cam,style,paths,t,motion=null){
    return [X*angleX+Y*angleY,-X*angleY+Y*angleX]
  }}
 }
-return {resize,draw,prepare,clearPaths:()=>history.clear()};
+return {resize,draw,prepare,requestPalette:style=>surfaceCache[+style]?null:askPalette(),clearPaths:()=>history.clear()};
 }
 
 

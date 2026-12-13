@@ -367,6 +367,7 @@ function sync(){
  }
  $('#max').hidden=full;$('#restore').hidden=!full;
  $('#note').textContent=full?(portrait||matchMedia('(pointer:coarse)').matches?'Drag to move · Pinch to zoom':'Drag to move · Scroll to zoom · Double-click to reset'):'';
+ if(pointer.strength)queueBirds();
  dirty=true
 }
 const limit=()=>Math.max(1,document.documentElement.scrollHeight-innerHeight);
@@ -424,8 +425,13 @@ $('#skip').onclick=e=>{e.stopPropagation();enter(true)};
 gate.addEventListener('click',e=>{
  if(e.target.closest('.hitArea,.welcome'))enter()
 });
-$('#introTheme').onclick=$('#theme').onclick=()=>{
- night=!night;
+let preferredNight=night;
+$('#introTheme').onclick=$('#theme').onclick=async()=>{
+ const want=preferredNight=!preferredNight;
+ const wait=model.requestPalette(want);
+ if(wait)await wait;
+ if(want!==preferredNight||night===want)return;
+ night=want;
  const url=new URL(location.href);
  if(night)url.searchParams.set('night','1');else url.searchParams.delete('night');
  try{history.replaceState(null,'',url)}catch{/* A local viewer may keep the original address. */}
@@ -559,7 +565,11 @@ function resize(){
  if(!opening&&!entering)window.scrollTo({top:scrollK*limit()/4,behavior:'instant'});
  sync()
 }
-window.addEventListener('scroll',scroll,{passive:true});window.addEventListener('resize',resize);
+window.addEventListener('scroll',scroll,{passive:true});let pendingSize=0;
+window.addEventListener('resize',()=>{
+ if(!pendingSize)pendingSize=requestAnimationFrame(()=>{pendingSize=0;resize()})
+});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)cancelPointer()});
 
 // Each road user retains the same identifier through a turn, a stop and a camera change.
 function createTracker(){
@@ -766,41 +776,75 @@ function annotate(){
 
 }
 
-// Three swifts follow the pointer over the model and the full city.
+// The three swifts have their own transparent layer. Input updates the
+// target only. Flying over the map never invalidates the city or its clocks.
 const pad=$('#effects'), pen=pad.getContext('2d');
 const pointer={tx:0,ty:0,x:0,y:0,over:false,strength:0};
-let painted=false;
+let birdFrame=0,birdTime=0,lastBird=0,touchUntil=0;
 function resizeEffects(){
- const ratio=canvas.width/innerWidth;pad.width=canvas.width;pad.height=canvas.height;
+ const ratio=canvas.width/innerWidth;
+ if(pad.width!==canvas.width||pad.height!==canvas.height){
+  pad.width=canvas.width;pad.height=canvas.height
+ }
  pen.setTransform(ratio,0,0,ratio,0,0);
- painted=false
+ cancelPointer()
+}
+function clearBirds(){
+ for(const b of birds){
+  const r=b.radius;
+  if(r)pen.clearRect(b.x-r,b.y-r,2*r,2*r)
+ }
 }
 function cancelPointer(){
- pointer.over=false;pointer.strength=0;birds.length=0;
- if(painted)pen.clearRect(0,0,innerWidth,innerHeight);
- painted=false;dirty=true
+ if(birdFrame)cancelAnimationFrame(birdFrame);
+ birdFrame=lastBird=touchUntil=0;
+ pointer.over=false;pointer.strength=0;
+ clearBirds();birds.length=0
 }
-window.addEventListener('pointermove',e=>{
- const over=!entering&&!held&&Boolean(opening?e.target.closest('.hitArea'):e.target===canvas);
- const p=pointer;
- if(!over){if(p.over)dirty=true;p.over=false;return}
+function queueBirds(){
+ if(!birdFrame)birdFrame=requestAnimationFrame(birdLoop)
+}
+function steer(e){
+ const p=pointer,touch=e.pointerType==='touch';
+ if(!e.isPrimary||entering||held||!view||!(opening?e.target.closest('.hitArea'):e.target===canvas)){
+  if(p.over)leaveMap();
+  return
+ }
+ touchUntil=touch?performance.now()+1150:0;
  p.tx=e.clientX;p.ty=e.clientY;
- if(p.strength<.015){p.x=p.tx;p.y=p.ty}
- p.over=true;dirty=true
+ if(!p.strength){p.x=p.tx;p.y=p.ty}
+ p.over=true;queueBirds()
+}
+function leaveMap(){
+ if(!pointer.over)return;
+ pointer.over=false;touchUntil=0;queueBirds()
+}
+window.addEventListener('pointermove',steer,{passive:true});
+window.addEventListener('pointerdown',e=>{
+ if(e.pointerType==='touch'&&!full)steer(e)
 },{passive:true});
-function leaveMap(){pointer.over=false;dirty=true}
-document.documentElement.addEventListener('pointerleave',leaveMap);
-window.addEventListener('blur',leaveMap);
+window.addEventListener('pointercancel',leaveMap);
+document.documentElement.addEventListener('pointerleave',e=>{
+ if(!touchUntil||e.pointerType!=='touch')leaveMap()
+});
+window.addEventListener('blur',cancelPointer);
 canvas.addEventListener('pointerdown',()=>{if(full)leaveMap()});
-function followPointer(dt){
- const p=pointer,amount=p.over&&!held&&!entering?1:0;
- const chase=(k,val,speed,eps=.001)=>{
-  const next=lerp(p[k],val,slow?1:1-Math.exp(-dt*speed));
-  if(Math.abs(next-val)<eps)p[k]=val;
-  else{p[k]=next;dirty=true}
- };
- chase('strength',amount,amount?13:12);
- chase('x',p.tx,5,.15);chase('y',p.ty,5,.15);
+function birdLoop(now){
+ birdFrame=0;
+ if(!view||entering||document.hidden){cancelPointer();return}
+ if(lastBird&&now-lastBird<7.4){queueBirds();return}
+ const p=pointer,dt=lastBird?Math.min(.05,Math.max(0,(now-lastBird)*.001)):1/60;
+ lastBird=now;
+ if(touchUntil&&now>=touchUntil){p.over=false;touchUntil=0}
+ const visible=p.over&&!held;
+ p.strength=lerp(p.strength,+visible,slow?1:1-Math.exp(-dt*(visible?17:9)));
+ if(!visible&&p.strength<.005){cancelPointer();return}
+ const chase=slow||paused?1:1-Math.exp(-dt*13);
+ p.x=lerp(p.x,p.tx,chase);p.y=lerp(p.y,p.ty,chase);
+ if(!slow&&!paused)birdTime+=dt;
+ paintBirds(dt);
+ if(!paused&&!slow||touchUntil||Math.abs(p.strength-Number(visible))>.001)queueBirds();
+ else lastBird=0
 }
 const circle=(x,y,r,fill,stroke,l=1)=>{
  pen.beginPath();pen.arc(x,y,r,0,Math.PI*2);
@@ -822,12 +866,17 @@ function swifts(p,t,dt){
   let b=birds[i];
   if(!b)b=birds[i]={x:tx,y:ty,heading:theta+Math.PI*.5};
   const dx=tx-b.x,dy=ty-b.y;
+  // Exponential follow avoids circling a stale target or overshooting
+  // after a missed frame. Heading is independent of the wing beat.
   if(!slow&&!paused){
-   const dir=Math.atan2(dy,dx),diff=dir-b.heading;
-   b.heading+=Math.atan2(Math.sin(diff),Math.cos(diff))*(1-Math.exp(-5.2*dt));
-   const speed=Math.min(530*s,Math.hypot(dx,dy)*(3.1+i*.21));
-   b.x+=Math.cos(b.heading)*speed*dt;b.y+=Math.sin(b.heading)*speed*dt
+   const step=1-Math.exp(-dt*(7.8-i*.64));
+   if(Math.abs(dx)+Math.abs(dy)>.12){
+    const diff=Math.atan2(dy,dx)-b.heading;
+    b.heading+=Math.atan2(Math.sin(diff),Math.cos(diff))*(1-Math.exp(-12*dt))
+   }
+   b.x+=dx*step;b.y+=dy*step
   }else{b.x=tx;b.y=ty;b.heading=theta+Math.PI*.5}
+  b.radius=Math.ceil(s*44)+3;
   const sz=s*(.85+.077*(i%4)),wing=Math.sin(t*(10.6+.57*i)+i*4.3);
   const flex=.5+.47*wing;
   for(let shadow of [true,false]){
@@ -851,12 +900,9 @@ function swifts(p,t,dt){
  }
 }
 function paintBirds(dt){
- if(painted)pen.clearRect(0,0,innerWidth,innerHeight);
- painted=false;
- const p=pointer;
- if(entering||p.strength<.005){birds.length=0;return}
- painted=true;pen.save();pen.lineJoin=pen.lineCap='round';pen.globalAlpha=p.strength;
- swifts(p,slow?0:clock,dt);
+ clearBirds();
+ pen.save();pen.lineJoin=pen.lineCap='round';pen.globalAlpha=pointer.strength;
+ swifts(pointer,birdTime,dt);
  pen.restore()
 }
 // Map links use each roof's projected corners, including after a camera change.
@@ -884,12 +930,16 @@ function syncRoofs(){
 function loop(now){
  requestAnimationFrame(loop);
  let delta=Math.min(.086,(now-last)*.001);
- if(entering&&delta<.014)return;
- if(!dirty&&(paused||delta<.015))return;
+ // Ignore duplicate high-refresh calls without skipping 60 Hz frames.
+ if(!dirty&&paused||last&&delta<.014)return;
  last=now;dirty=false;
  const end=target();
  if(!camera||slow||opening)camera=end;
  else if(fly){
+  // Pause the camera across long stalls (e.g. the first GPU upload).
+  const gap=now-(fly.stamp??fly.start);
+  if(gap>42)fly.start+=gap-42;
+  fly.stamp=now;
   const t=fly.duration?clamp((now-fly.start)/fly.duration):1,w=ease(t);
   camera=fly.launch?launch(fly.from,end,t):blend(fly.from,end,w);
   if(t>=1){let launch=fly.launch;fly=null;if(launch)finish()}
@@ -900,12 +950,13 @@ function loop(now){
   dirty=true;return next
  });
  if(!paused){clock+=delta;state=flow.step(delta,0)}
- followPointer(delta);
+
  const [a,v,zoom,x,y,dx,dy]=camera;
  const motion=(opening||entering)?{p:progress}:null;
- const pose={a,v,zoom,x,y,dx,dy,portrait:portrait&&!full};
+ const pose={a,v,zoom,x,y,dx,dy,portrait:portrait&&!full,moving:!!fly||!!held||dirty,
+  clip:portrait&&!full&&!opening&&(!entering||progress>=.775)?controlsY+.065:1};
  view=model.draw(state,pose,night?'night':'day',tracking&&!opening&&!entering,clock,motion);
- syncRoofs();paintBirds(delta);
+ syncRoofs();
  annotate()
 }
 function grain(){
@@ -937,7 +988,7 @@ function greet(){
  paceIntro($('.guide'),$('.entry'),canvas)
 }
 if(opening)requestAnimationFrame(()=>requestAnimationFrame(greet));
-model.prepare().then(()=>{
+model.prepare(night).then(()=>{
  prepared=true;gate.removeAttribute('aria-busy');
  camera=target();body.classList.add('ready');
  if(body.classList.contains('greeted'))paceIntro(canvas);

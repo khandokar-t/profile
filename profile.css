@@ -172,6 +172,9 @@ body.greeted.ready:is(.intro,.entering) #city{animation:arrive .86s .16s cubic-b
 /* Prepaint the incoming composite layers below a single display level.
    They remain inert and outside keyboard navigation until entry finishes. */
 .intro.ready :is(header,nav,.fade,.vignette,.controls,section.on){opacity:.002!important;will-change:opacity}
+/* Let the compositor prepare the panel at its final position behind the
+   greeting. Its normal rise and fade still play once the camera moves. */
+body.intro.ready section.on{transform:none}
 .entering :is(header,nav,.fade,.vignette,.controls,section.on){will-change:opacity}
 .entering .vignette,.entering .fade{opacity:var(--shade,0)}
 body.entering section.on{opacity:var(--writing,0);transform:translateY(calc(2.2vh * (1 - var(--writing,0))))}

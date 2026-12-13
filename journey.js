@@ -108,6 +108,7 @@ function artFor(ctx){
 const nav=$('nav'),dialog=$('dialog'),modes=$('.modes'),facts=$('.facts');
 const full=$('#fullScene'),pan=$('.pan'),tools=$('.tools'),expand=$('#expandScene');
 const compact=matchMedia('(max-width:1023px), (max-height:640px), (orientation:portrait)');
+const phone=matchMedia('(orientation:portrait) and (max-width:580px)');
 const reduced=matchMedia('(prefers-reduced-motion:reduce)').matches;
 let index=-1,mode=0,current,chapter,t=0,paused=reduced,last=null,painted=false;
 
@@ -212,7 +213,16 @@ function findMove(c,i,j){
 function restart(){
  paused=false;playback();sceneClock=0;phase(0,true)
 }
+// Keep short choices directly tappable. Long rows use the phone's
+// native menu, with the current selection and total visible outside it.
+const picker=$('.scenePicker'),sceneSelect=picker.querySelector('select');
+const hasMenuState=CSS.supports('selector(select:open)');
+sceneSelect.onchange=()=>phase(sceneSelect.selectedIndex);
 function chooseMode(n){
+ sceneSelect.selectedIndex=n;
+ picker.querySelector('span').textContent=current.label;
+ picker.querySelector('small').textContent=(n+1)+'/'+chapter.shots.length;
+ picker.style.setProperty('--progress',0);
  [...modes.children].forEach((b,i)=>{b.setAttribute('aria-pressed',i===n);b.style.setProperty('--progress',0)});
  all('.stack .fact').forEach((el,i)=>{
   if(i===n&&chapter.shots.length>1)el.setAttribute('aria-current','step');
@@ -241,7 +251,18 @@ function phase(n,first=false){
  chooseMode(n);paint()
 }
 const timing=createJourneyTiming(chapters,findMove);
-const reading=$('.reading');
+const reading=$('.reading'),readMode=$('#readMode');
+function readingMode(on){
+ document.body.classList.toggle('text-only',on);
+ readMode.setAttribute('aria-expanded',String(on));
+ changeIcon(readMode,on?'pictureIcon':'bookIcon',on?'View illustration':'Read chapter in expanded view');
+ readMode.querySelector('span').textContent=on?'View':'Read';
+ last=null
+}
+readMode.onclick=()=>{
+ readingMode(!document.body.classList.contains('text-only'));
+ resize()
+};
 function fitReading(){
  reading.classList.toggle('more',reading.scrollHeight>reading.clientHeight+reading.scrollTop+2);
  if(reading.scrollHeight>reading.clientHeight+1)reading.tabIndex=0;
@@ -251,6 +272,7 @@ reading.addEventListener('scroll',fitReading,{passive:true});
 const readingObserver=new ResizeObserver(fitReading);
 [reading,facts,$('.intro')].forEach(el=>readingObserver.observe(el));
 function show(n){
+ readingMode(false);
  if(full.open)full.close();
  index=n;chapter=chapters[n];const {slug,title,location,intro,reference,shots}=chapter;
  document.title=slug==='dhaka'?title+' · '+plain(header.journey):title+' · '+name;
@@ -264,15 +286,18 @@ function show(n){
  if(slug==='dhaka')link(actions,header.viewCV,'cv.html','secondary');
  if(slug==='contact')link(actions,header.overview,homeURL(),'secondary');
 
+ if(slug!=='contact')actions.append(readMode);
  reading.scrollTop=0;$('main').scrollTop=0;fitReading();
  if(compact.matches)window.scrollTo(0,0);
  $('#prevChapter').disabled=n===0;$('#nextChapter').disabled=n===chapters.length-1;
- modes.replaceChildren();
+ modes.replaceChildren();sceneSelect.replaceChildren();
  if(shots.length>1)shots.forEach(({label},m)=>{
   const b=node('button',label);b.title=label;b.onclick=()=>phase(m);
-  b.append(node('i'));modes.append(b)
+  b.append(node('i'));modes.append(b);
+  sceneSelect.append(new Option(label,String(m)))
  });
  modes.dataset.count=shots.length;
+ modes.scrollLeft=0;
  fitControls();
  phase(0,true);animate($('article'));animate($('.scene'));styleHomeLinks();
  Strip.go(n,chapters.map((_,i)=>i<n),!painted||startStrip);
@@ -398,12 +423,17 @@ window.addEventListener('wheel',e=>{
 
 function fitControls(){
  const row=$('.tools');
- row.classList.remove('tight','split');
+ row.classList.remove('tight','split','use-picker');
+ if(phone.matches){
+  if(modes.scrollWidth>modes.clientWidth+1)row.classList.add('use-picker');
+  return
+ }
  if(modes.scrollWidth>modes.clientWidth+1)row.classList.add('tight');
  if(modes.scrollWidth>modes.clientWidth+1)row.classList.add('split');
  if(!full.open)$('figure').style.setProperty('--tools-height',row.offsetHeight+'px')
 }
 function resize(){
+ if(!phone.matches&&document.body.classList.contains('text-only'))readingMode(false);
  fitControls();fitReading();if(full.open)fitCanvas();
  const w=Math.max(900,Math.min(1620,Math.round(canvas.clientWidth*devicePixelRatio*1.24)));
  if(canvas.width!==w){canvas.width=w;canvas.height=Math.round(w*680/900)}
@@ -463,11 +493,16 @@ function paint(){
   const active=Math.min(4,Math.floor((t-2.4)/3.2));
   all('.courses li').forEach((el,i)=>el.classList.toggle('active',i===active))
  }
- if(modes.children[mode])modes.children[mode].style.setProperty('--progress',String(Math.min(1,elapsed/timing.plan.shots[mode].length)));
+ if(modes.children[mode]){
+  const progress=String(Math.min(1,elapsed/timing.plan.shots[mode].length));
+  modes.children[mode].style.setProperty('--progress',progress);
+  if(tools.classList.contains('use-picker'))picker.style.setProperty('--progress',progress)
+ }
 }
 function loop(time){
  requestAnimationFrame(loop);
- if(paused||document.hidden||dialog.open){last=null;return}
+ if(paused||document.hidden||dialog.open||document.body.classList.contains('text-only')||
+    (hasMenuState&&document.activeElement===sceneSelect&&sceneSelect.matches(':open'))){last=null;return}
  const dt=last===null?0:Math.min(.105,Math.max(0,(time-last)/1000));
  if(last!==null&&dt<.012)return;
  last=time;sceneClock+=dt;
